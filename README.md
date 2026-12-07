@@ -1,2 +1,13 @@
-# chart-engine-lab
-Chart関連の製品コード・描画エンジン    CI・回帰試験・診断器    PR #458の調査成果・原証拠・未解決課題    WebKit・Actions Reliability Labとの研究連携    Memo-Nexusとの将来的な接続仕様
+# Chart-engine-lab
+
+Memo-Nexusからデータ処理と配置計算を引き継いだ、独立Chartアプリの第1次試作です。ブラウザー内でグラフを編集できます。実行時の外部ライブラリはありません。
+
+## 起動
+
+Node.js 24以降で `npm start` を実行し、`http://127.0.0.1:4173/` を開きます。試験を実行する場合は `npm ci --ignore-scripts` を先に実行してください。
+
+- `npm test` でCore・Markdown契約を確認します。
+- `npm run test:upstream -- /path/to/memo` で指定した固定版の原試験と移管先を比較します。対象のHEADは `4237b93735acb62e7e95934348119612c5188bce` です。
+- `npx playwright install chromium webkit` の後に `npm run test:browser` で主要操作を検証します。対応する開発環境では `CHART_BROWSER=chromium` または `CHART_BROWSER=webkit` で個別実行できます。
+
+[データ・API・試験契約](docs/architecture.md) · [棚卸し](docs/inventory.md) · [移管台帳](docs/migration-ledger.json) · [保全](docs/preservation.md) · [作業記録と再開点](docs/progress.md) · [初期開発 Issue #1](https://github.com/tetsujisugimori-coder/chart-engine-lab/issues/1)

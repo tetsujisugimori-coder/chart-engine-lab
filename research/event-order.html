@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>Chart event order synthetic fixture</title>
+<h1>入力、フォーカス、SVG 更新の合成対照</h1>
+<label for="value">系列先頭値</label>
+<input id="value" value="10" inputmode="decimal" autocomplete="off">
+<button id="move" type="button">先頭項目を下へ移動</button>
+<p id="status" role="status"></p>
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="30" role="img" aria-label="系列値"></svg>
+<script src="./event-order.js" defer></script>

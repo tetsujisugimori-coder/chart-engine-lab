@@ -1,0 +1,41 @@
+name: Chart checks
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_head:
+        description: Approved commit SHA for this run
+        required: true
+        type: string
+      expected_tree:
+        description: Approved tree SHA for this run
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify checkout
+        env:
+          EXPECTED_HEAD: ${{ inputs.expected_head }}
+          EXPECTED_TREE: ${{ inputs.expected_tree }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$EXPECTED_TREE"
+          git hash-object .github/workflows/chart.yml
+          sha256sum package-lock.json
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.3'
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npx --no-install playwright install --with-deps chromium webkit
+      - run: npm run test:browser

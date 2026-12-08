@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Chart Engine Lab | UI比較試作</title>
+  <link rel="stylesheet" href="./studio.css">
+  <script type="module" src="./main.mjs"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <span class="site-identity"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>Chart Engine Lab</span>
+      <span class="header-note">第2次開発 · UI比較試作</span>
+    </div>
+  </header>
+  <main>
+    <header class="intro">
+      <h1>グラフをつくる</h1>
+      <p>同じデータで4つの編集画面を試せます。切り替えても各案の編集は残ります。</p>
+    </header>
+    <nav id="variants" class="variants" aria-label="UI比較">
+      <button type="button" data-mode="integrated" aria-pressed="true">暫定統合案</button>
+      <button type="button" data-mode="table" aria-pressed="false">A 表から編集</button>
+      <button type="button" data-mode="chart" aria-pressed="false">B グラフから編集</button>
+      <button type="button" data-mode="steps" aria-pressed="false">C 手順でつくる</button>
+    </nav>
+    <div id="studio"></div>
+    <details class="comparison">
+      <summary>4つの画面を同じ課題で比べる</summary>
+      <p>「5月・展示室」の数値を154から165に変更し、折れ線グラフに切り替えてPNGを出力します。</p>
+      <dl>
+        <div><dt>A 表から編集</dt><dd>最初に表が表示されます。複数の数値をまとめて直すときに向いています。</dd></div>
+        <div><dt>B グラフから編集</dt><dd>最初にグラフが表示されます。棒や点を選ぶと、隣の欄で値を変更できます。</dd></div>
+        <div><dt>C 手順でつくる</dt><dd>種類、データ、設定、プレビュー、保存・出力の順に進みます。各工程には戻れます。</dd></div>
+        <div><dt>暫定統合案</dt><dd>PCでは表とグラフを同時に表示します。携帯では操作ごとに画面を切り替えます。</dd></div>
+      </dl>
+    </details>
+  </main>
+</body>
+</html>

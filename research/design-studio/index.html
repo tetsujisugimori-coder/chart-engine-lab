@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>グラフデザイン工房 | Chart Engine Lab</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./main.mjs"></script>
+</head>
+<body>
+<header class="topbar"><div class="page"><a class="brand" href="./index.html">Chart Engine Lab</a><nav aria-label="研究ページ"><a href="./types.html">グラフ種類</a><a href="./performance.html">性能測定</a><a href="./embed.html">組込み</a></nav></div></header>
+<main class="page">
+<header class="intro">
+<h1>グラフデザイン工房</h1>
+<p>同じグラフにデザインを適用し、読みやすさと伝わり方を比較します。</p>
+</header>
+<div class="selectors">
+<label>サンプル<select id="dataset"><option value="visitors">月別の来館者数</option><option value="energy">月別の使用電力量</option></select></label>
+<label>グラフの種類<select id="type"><option value="bar">棒</option><option value="line">折れ線</option><option value="pie">円</option><option value="combo">複合</option></select></label>
+<label>用途別テンプレート<select id="preset"><option value="standard">標準</option><option value="business">ビジネス・報告書</option><option value="presentation">プレゼンテーション</option><option value="technical">研究・技術資料</option><option value="web" selected>Web展示・演出</option><option value="custom" disabled>個別設定</option></select></label>
+</div>
+<section class="comparison" aria-label="標準と比較版">
+<article class="card"><header><h2>標準</h2></header><div id="standard"></div></article>
+<article class="card"><header><h2 id="styled-title">比較版</h2></header><div id="styled"></div></article>
+</section>
+<p id="selected" class="selection" aria-live="polite">グラフを選択するか、下のデータ一覧で値を確認できます。</p>
+<div class="lower">
+<section class="work-panel" aria-labelledby="settings-heading">
+<header><h2 id="settings-heading">デザイン設定</h2></header>
+<form id="settings"></form>
+</section>
+<section class="work-panel summary" aria-labelledby="review-heading">
+<header><h2 id="review-heading">出力・評価</h2></header>
+<div class="buttons"><button type="button" id="save">設定JSONを保存</button><label class="file">設定JSONを開く<input type="file" id="load" accept=".json,application/json"></label><button type="button" id="svg">SVG</button><button type="button" id="png">PNG</button><button type="button" id="print">印刷</button></div>
+<p id="status" role="status"></p>
+<dl id="metrics"></dl>
+<p>コントラスト値は本文と背景色の組み合わせです。グラフ要素や色覚多様性の検査は、凡例と模様・線種・データ一覧も確認してください。</p>
+<details><summary>同じデータを表で確認</summary><div class="table-scroll" id="table"></div></details>
+<details><summary>研究と評価の条件</summary><p>装飾は描画後のレイヤーです。座標や軸の目盛値は同じです。余白は図全体に掛かり、印刷には静止した白地版も選択できます。</p><p>JSONにはスタイルだけが入ります。操作時間にはブラウザーのDOM更新が含まれ、実機試験とは別です。</p></details>
+</section>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>描画性能の比較 | Chart Engine Lab</title>
+<link rel="stylesheet" href="./style.css"><script type="module" src="./performance.mjs"></script>
+</head><body>
+<header class="topbar"><div class="page"><a class="brand" href="./index.html">グラフデザイン工房</a></div></header>
+<main class="page">
+<header class="intro"><h1>描画性能の比較</h1><p>固定した折れ線をSVG、Canvas 2D、WebGLで描きます。単一の線だけを測定します。</p></header>
+<div class="selectors">
+<label>点数<select id="count"><option>100</option><option>1000</option><option>10000</option><option>100000</option></select></label>
+<label>方式<select id="backend"><option value="svg">SVG</option><option value="canvas">Canvas 2D</option><option value="webgl">WebGL</option></select></label>
+</div>
+<div class="buttons"><button id="measure">測定</button><button id="archive" disabled>測定JSONを保存</button></div>
+<p id="status" class="selection" role="status">方式ごとに初回と再描画を7回測定します。</p>
+<section class="page-section" id="bench-host" aria-label="測定用折れ線"></section>
+<div class="table-scroll"><table><thead><tr><th scope="col">方式・点数</th><th scope="col">初回中央値</th><th scope="col">再描画中央値</th><th scope="col">DOM数</th><th scope="col">出力中央値</th></tr></thead><tbody id="measurements"></tbody></table></div>
+<p class="page-section">初回はホストへの追加とレイアウトを含みます。再描画は1点を変更します。出力時はSVG文字列またはPNGへ変換します。GPU・CPU負荷、プロセス総メモリはブラウザーだけでは比較できません。</p>
+</main></body></html>

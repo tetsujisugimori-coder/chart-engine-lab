@@ -22,6 +22,11 @@ class PackageHandler(SimpleHTTPRequestHandler):
 
     def serve_file(self, method):
         path = urlsplit(self.path).path
+        if path == "/" and "/" in self.entry:
+            self.send_response(307)
+            self.send_header("Location", "/" + self.entry)
+            self.end_headers()
+            return
         if path == "/":
             path = "/" + self.entry
         if path.lstrip("/") not in self.files or not path.startswith("/"):

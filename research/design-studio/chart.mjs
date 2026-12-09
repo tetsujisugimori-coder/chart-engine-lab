@@ -147,6 +147,7 @@ export function drawChart(host, source, theme) {
   const style = validateTheme(theme);
   const svg = render(host, source);
   if (!svg) return null;
+  if (host.dataset.regionLabel) host.querySelector(".chart-scroll").setAttribute("aria-label", host.dataset.regionLabel);
   return applyTheme(host, svg, normalizeChartBlock(source), style);
 }
 

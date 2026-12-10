@@ -8,7 +8,7 @@ import shutil
 import subprocess
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 HERE = Path(__file__).resolve().parent
 BASELINES = {"v2": "06ec74303275383e5789596f5b8ca8ad43848913",
@@ -128,20 +128,24 @@ def main():
         versions = write_versions(site, sources)
         for name in ("compare-field.html", "compare-field.mjs"):
             shutil.copyfile(HERE / name, site / name)
+        shutil.copyfile(HERE / "serve.py", package / "serve.py")
+        (package / "READ-ME.md").write_text(MANUAL, encoding="utf-8")
+        write_launchers(package)
         manifest = {"version": 2, "profile": "three-version-field-comparison", "entry": "compare-field.html",
                     "versions": versions,
+                    "launchFiles": {path.name: checksum(path.read_bytes()) for path in sorted(package.iterdir())
+                                    if path.is_file()},
                     "files": {path.relative_to(site).as_posix(): checksum(path.read_bytes())
                               for path in sorted(site.rglob("*")) if path.is_file()}}
         manifest["kitId"] = checksum(json.dumps(manifest, sort_keys=True).encode())
         (site / "build.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-        shutil.copyfile(HERE / "serve.py", package / "serve.py")
-        (package / "READ-ME.md").write_text(MANUAL, encoding="utf-8")
-        write_launchers(package)
         filename = args.output / f"Chart-V4-Field-Kit-{versions['v4']['head'][:8]}.zip"
         with ZipFile(filename, "x", ZIP_DEFLATED) as archive:
             for path in sorted(package.rglob("*")):
                 if path.is_file():
-                    archive.write(path, path.relative_to(package))
+                    entry = ZipInfo(path.relative_to(package).as_posix())
+                    entry.external_attr = 0o100644 << 16
+                    archive.writestr(entry, path.read_bytes(), compress_type=ZIP_DEFLATED)
     filename.with_suffix(".zip.sha256").write_text(f"{checksum(filename.read_bytes())}  {filename.name}\n")
     print(filename)
 

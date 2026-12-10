@@ -18,7 +18,7 @@ const oldTasks = [
   ["O07", "PNGとSVGを出力して開く", "両形式に同じタイトルとデータが表示される。"]
 ];
 const nextTasks = [
-  ["F01", "初見で棒グラフを作る", "ガイドを使い、別の説明を読まずに作成を完了できる。"],
+  ["F01", "初見で棒グラフを作る", "対象の画面から、別の説明を読まずに作成を完了できる。"],
   ["F02", "次の操作を見つける", "手順ごとに自力で見つけられたかを記録する。"],
   ["F03", "作成後にガイドから統合編集へ進む", "次の操作を予測でき、戻り方も分かる。"],
   ["F04", "ガイドで編集し、統合編集で履歴を確認", "データ・選択・デザインを維持し、確定編集を取り消せる。"],
@@ -46,8 +46,10 @@ let sessionKey;
 
 function currentTasks(name) {
   if (name === "v4-guide") return [...nextTasks, ...oldTasks.filter(([id]) => id !== "O05")];
-  if (name === "v4-editor") return [...nextTasks.slice(3), ...oldTasks.filter(([id]) => id !== "O05")];
-  return oldTasks;
+  if (name === "v4-editor") {
+    return [...nextTasks.filter(([id]) => id !== "F03" && id !== "F04"), ...oldTasks.filter(([id]) => id !== "O05")];
+  }
+  return [...nextTasks.slice(0, 2), ...oldTasks];
 }
 
 function setChoices(select, entries) {
@@ -66,11 +68,14 @@ function pickTask() {
   resetTimer();
 }
 
+function variantsFor(name) {
+  if (name === "v4-guide") return [["C-D", "C→D"]];
+  if (name === "v4-editor") return [["D", "D 統合編集"]];
+  return [["A", "A 表"], ["B", "B グラフ"], ["C", "C 手順"], ["D", "D 暫定統合"]];
+}
+
 function pickTarget() {
-  const choices = target.value === "v4-guide" ? [["C-D", "C→D"]]
-    : target.value === "v4-editor" ? [["D", "D 統合編集"]]
-      : [["A", "A 表"], ["B", "B グラフ"], ["C", "C 手順"], ["D", "D 暫定統合"]];
-  setChoices(variant, choices);
+  setChoices(variant, variantsFor(target.value));
   setChoices(task, currentTasks(target.value).map(([id, label]) => [id, `${id} ${label}`]));
   pickTask();
 }
@@ -119,6 +124,10 @@ function retain() {
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   if (!build) return;
+  if (records.length >= 500) {
+    byId("status").textContent = "500件です。JSONを保存し、新しいタブで試験を続けてください。";
+    return;
+  }
   if (started !== null && seconds === null) {
     byId("status").textContent = "計測終了を押してから追加してください。";
     return;
@@ -140,7 +149,7 @@ function restore(text) {
     const source = Object.hasOwn(targetVersions, row?.target) ? targetVersions[row.target] : null;
     const version = build.versions[source];
     if (!version || row.head !== version.head || row.tree !== version.tree || !currentTasks(row.target).some(([id]) => id === row.task)
-        || !["A", "B", "C", "D", "C-D"].includes(row.variant)
+        || !variantsFor(row.target).some(([id]) => id === row.variant)
         || !["NOT_TESTED", "PASS", "FAIL", "PARTIAL", "BLOCKED"].includes(row.result)
         || !(row.elapsedSeconds === null || (Number.isFinite(row.elapsedSeconds) && row.elapsedSeconds >= 0))) {
       throw new Error("試験結果に異なる対象版または不正な記録があります。");

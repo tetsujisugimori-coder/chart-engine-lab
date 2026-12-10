@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chart Engine Lab 実機比較試験</title>
+<script type="module" src="./compare-field.mjs"></script>
+<style>
+:root { color: #172b37; background: #eaf0f3; font: 1rem/1.6 system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { margin: auto; max-width: 60rem; padding: clamp(.75rem, 3vw, 2rem); }
+section { margin-block: 1rem; padding: clamp(.75rem, 3vw, 1.5rem); background: white; border: 1px solid #b6c7cf; border-radius: .5rem; }
+h1, h2 { line-height: 1.25; }
+h1 { margin-top: .5rem; }
+h2 { margin-top: 0; }
+label { display: grid; gap: .2rem; }
+a { color: #075479; }
+input, select, textarea, button { border: 1px solid #6a828f; border-radius: .25rem; background: white; color: #172b37; font: inherit; padding: .45rem; min-height: 2.75rem; min-width: 0; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .5; }
+:focus-visible { outline: 3px solid #0a678d; outline-offset: 2px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .6rem 1rem; }
+.tools, .targets { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-block: 1rem; }
+.targets a { display: grid; align-items: center; min-height: 2.75rem; padding: .35rem .6rem; border: 1px solid #7194a6; border-radius: .25rem; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+samp { overflow-wrap: anywhere; }
+output { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body><main>
+<h1>Chart 実機比較試験</h1>
+<p>固定版を開き、同じ課題とデータを使って操作を比べます。画面を初めて開く課題では、操作前に手順を読まずに試してください。</p>
+<section aria-labelledby="open-heading">
+<h2 id="open-heading">試験対象</h2>
+<div class="targets">
+<a href="./v2/studio/index.html" target="_blank" rel="noopener">第2次 A〜D</a>
+<a href="./v3/studio/index.html" target="_blank" rel="noopener">第3次 A〜D</a>
+<a href="./v4/studio/index.html?flow=guided#steps" target="_blank" rel="noopener">第4次 C 作成ガイド</a>
+<a href="./v4/studio/index.html?flow=guided" target="_blank" rel="noopener">第4次 D 統合編集</a>
+</div>
+<details><summary>固定HEAD・tree</summary><ul id="builds"></ul></details>
+</section>
+<section aria-labelledby="record-heading">
+<h2 id="record-heading">試験票・操作ログ</h2>
+<form id="record">
+<fieldset id="input-fields" disabled>
+<div class="grid">
+<label>端末・OS・ブラウザー版<input name="device" maxlength="120" required placeholder="iPhone / iOS / Safari"></label>
+<label>試験対象<select name="target"><option value="v2">第2次 A〜D</option><option value="v3">第3次 A〜D</option><option value="v4-guide" selected>第4次 C→D</option><option value="v4-editor">第4次 D</option></select></label>
+<label>対象の操作案<select name="variant"></select></label>
+<label>課題<select name="task"></select></label>
+<label>結果<select name="result"><option>NOT_TESTED</option><option>PASS</option><option>FAIL</option><option>PARTIAL</option><option>BLOCKED</option></select></label>
+<label>次の操作の見つけ方<select name="discovery"><option value="">未計測</option><option value="found">自力で発見</option><option value="explored">試行錯誤して発見</option><option value="assisted">説明・ヒントで発見</option><option value="lost">発見できなかった</option></select></label>
+</div>
+<details><summary>判定の目安</summary><p id="expected"></p></details>
+<div class="tools">
+<button type="button" id="start">計測開始</button>
+<button type="button" id="stop" disabled>計測終了</button>
+<output id="elapsed">未計測</output>
+</div>
+<div class="grid">
+<label>操作数<input name="actions" type="number" min="0" max="9999"></label>
+<label>画面切替数<input name="transitions" type="number" min="0" max="9999"></label>
+<label>誤操作数<input name="mistakes" type="number" min="0" max="9999"></label>
+<label>参照画像のファイル名<input name="screenshot" maxlength="160" placeholder="v4-F06-Safari-01.png"></label>
+<label>再現手順・実際の挙動<textarea name="observation" rows="3" maxlength="1600"></textarea></label>
+</div>
+<div class="tools"><button id="add">結果を追加</button></div>
+</fieldset>
+</form>
+<div class="tools">
+<button id="export" type="button" disabled>試験結果JSONを保存</button>
+<label>試験結果JSONから再開<input id="resume" type="file" accept=".json,application/json" disabled></label>
+</div>
+<p id="status" role="status">配布版を確認しています。</p>
+<ol id="results"></ol>
+</section>
+<section aria-labelledby="help-heading">
+<h2 id="help-heading">計測・報告の手順</h2>
+<ul>
+<li>操作数はクリック、タップ、入力確定など画面に指示した回数。画面切替数と誤操作数は個別に記録します。</li>
+<li>内蔵タイマーには試験画面と記録タブの往復時間が含まれます。同じ計測手順の結果同士で比較してください。</li>
+<li>Windowsは Win+Shift+S、iPhoneはサイドボタンと音量上を同時押しするとスクリーンショットを撮れます。</li>
+<li>不具合時は課題ID、端末・OS・ブラウザー版、再現手順、実際の挙動を記録し、試験結果JSONと参照画像を添えてください。</li>
+<li>別タブや別端末の記録は各自で保存してください。同じキットで試験結果JSONを開くと再開できます。</li>
+</ul>
+</section>
+</main></body>
+</html>

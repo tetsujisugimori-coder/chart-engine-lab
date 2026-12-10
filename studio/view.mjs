@@ -41,6 +41,7 @@ export function layout(root, mode) {
     <nav class="panels-nav" aria-label="${stepMode ? "作成の手順" : "編集する画面"}">${(stepMode ? steps : Object.keys(panels)).map((key, index) =>
       `<button type="button" data-tab="${key}" aria-controls="panel-${key}">${stepMode ? `${index + 1}. ` : ""}${panels[key] || "種類"}</button>`).join("")}</nav>
     <div class="notice" role="status" aria-live="polite" data-status></div>
+    <div class="toolbar" data-pending-controls hidden><button type="button" data-action="return-draft">編集中の値へ</button><button type="button" data-action="apply-draft">入力を確定</button><button type="button" data-action="cancel-draft">入力を取り消す</button></div>
     <div class="workspace-grid">
       ${stepMode ? `<section class="panel" id="panel-type" data-panel="type" aria-labelledby="heading-type"><header class="panel-head"><h2 id="heading-type">グラフの種類</h2><p>何を見たいかに合わせて選びます。</p></header><div class="panel-body">${cards()}</div></section>` : ""}
       <section class="panel" id="panel-data" data-panel="data" aria-labelledby="heading-data">

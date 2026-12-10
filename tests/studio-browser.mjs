@@ -128,11 +128,17 @@ for (const [name, engine] of Object.entries(engines)) {
         await cell(page, 1, 1).press("Enter");
         await page.locator("#studio .cell-edit").fill("121");
         await cell(page, 1, 2).click({ delay: 110 });
+        assert.equal(await cell(page, 1, 1).textContent(), "120");
+        await action(page, "apply-draft").click();
+        await cell(page, 1, 2).click();
         assert.equal(await cell(page, 1, 1).textContent(), "121");
         assert.equal(await cell(page, 1, 2).getAttribute("data-current"), "");
         await cell(page, 1, 2).press("Enter");
         await page.locator("#studio .cell-edit").fill("81");
         await mark(page, 1, 0).click({ delay: 110 });
+        assert.equal(await cell(page, 1, 2).textContent(), "78");
+        await action(page, "apply-draft").click();
+        await mark(page, 1, 0).click();
         assert.equal(await cell(page, 1, 2).textContent(), "81");
         assert.equal(await cell(page, 2, 1).getAttribute("data-current"), "");
         await direct(page).fill("161");

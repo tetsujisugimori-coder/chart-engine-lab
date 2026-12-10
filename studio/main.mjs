@@ -31,7 +31,7 @@ function chooseDelimiter(text) {
 
 let nextMountId = 0;
 
-export function mountStudio(root, { mode = "integrated", history = makeHistory(sample()) } = {}) {
+export function mountStudio(root, { mode = "integrated", history = makeHistory(sample()), handoff = null, onFlow = null } = {}) {
   layout(root, mode);
   const prefix = `chart-studio-${++nextMountId}-`;
   const all = (selector) => [...root.querySelectorAll(selector)];
@@ -52,6 +52,11 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
   let anchor = { row: 1, column: 1 }, active = { ...anchor };
   let draft = null, fileKind = null, busy = false, markedSeries = null;
   let composing = false;
+  if (handoff) {
+    ({ active, anchor, markedSeries } = handoff);
+    if (handoff.draft) panel = handoff.draft.direct ? "preview" : "data";
+    else if (mode === "steps") panel = "type";
+  }
 
   function say(text = "", error = false) {
     status.textContent = text;
@@ -68,8 +73,12 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
       unsaved: "未保存の変更",
       saved: "未保存の変更なし"
     }[state];
-    find('[data-action="undo"]').disabled = !history.canUndo && !draft;
-    find('[data-action="redo"]').disabled = !history.canRedo;
+    find('[data-action="undo"]').disabled = !history.canUndo || Boolean(draft);
+    find('[data-action="redo"]').disabled = !history.canRedo || Boolean(draft);
+    find("[data-pending-controls]").hidden = !draft;
+    direct.disabled = Boolean(draft?.cell);
+    find('[data-action="confirm-value"]').disabled = draft?.input !== direct || Boolean(draft.error) || composing;
+    find('[data-action="apply-draft"]').disabled = !draft || Boolean(draft.error) || composing;
     find('[data-action="row-add"]').disabled = current().items.length >= MAX_CHART_ITEMS;
     find('[data-action="column-add"]').disabled = current().series.length >= MAX_CHART_SERIES;
   }
@@ -305,12 +314,12 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
     const description = input === direct ? find("#direct-problem") : input.parentElement.querySelector(".input-problem");
     if (description) description.textContent = message;
     if (message) say(message + " グラフは最後に確定した値を表示しています。", true);
-    else if (draft) say("編集中 · Enterまたは別の欄へ移動して確定、Escで取り消し");
+    else if (draft) say("編集中 · 値を確定するかEnterを押してください。Escで取り消せます。");
   }
 
-  function startGridEdit(cell, initialText) {
-    if (!finishDraft()) return;
-    const previous = cell.textContent;
+  function startGridEdit(cell, initialText, focus = true) {
+    if (!requireResolvedDraft()) return;
+    const previous = cellText(current(), active.row, active.column);
     const { row, column } = active;
     const input = add(cell.parentElement, "textarea");
     input.className = "cell-edit";
@@ -324,14 +333,14 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
     cell.hidden = true;
     input.value = initialText ?? previous;
     draft = { input, target: { ...active }, cell, note, error: "", initialValue: previous };
-    input.focus();
-    if (initialText === undefined) input.select();
+    if (focus) input.focus();
+    if (focus && initialText === undefined) input.select();
     updateDraft();
   }
 
   function startDirect(input) {
     if (draft || !active.row || !active.column) return;
-    draft = { input, target: { ...active }, error: "", initialValue: input.value };
+    draft = { input, target: { ...active }, error: "", initialValue: cellText(current(), active.row, active.column) };
     updateDraft();
   }
 
@@ -348,7 +357,7 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
       draft.error = error.message;
     }
     draftError(input, draft.error);
-    drawPreview(draft.candidate ?? current());
+    drawPreview(current());
     paintSelection({ rebuildStructure: false });
     updateHistory();
   }
@@ -388,7 +397,7 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
         }
       }
     }
-    if (cancel) drawPreview();
+    drawPreview();
     paintSelection({ rebuildStructure: false });
     updateHistory();
     if (focus && cell) focusCell();
@@ -397,8 +406,14 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
     return true;
   }
 
+  function requireResolvedDraft() {
+    if (!draft) return true;
+    say("編集中の値を確定するか取り消してから続けてください。", true);
+    return false;
+  }
+
   function commit(operation, message, onSuccess) {
-    if (!finishDraft({ focus: true })) return false;
+    if (!requireResolvedDraft()) return false;
     try {
       const model = structuredClone(current());
       const changed = history.apply(operation(model) ?? model);
@@ -429,7 +444,7 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
   }
 
   function useMark(mark, key = false) {
-    if (!finishDraft({ focus: true })) return;
+    if (!requireResolvedDraft()) return;
     const row = current().items.findIndex(({ id }) => id === mark.dataset.itemId) + 1;
     const column = current().series.findIndex(({ id }) => id === mark.dataset.seriesId) + 1;
     if (!row || !column) return;
@@ -443,7 +458,7 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
     const [target, operation] = action.split("-");
     const axis = target === "row" ? "row" : "column";
     const index = active[axis] - 1;
-    if (!finishDraft({ focus: true })) return;
+    if (!requireResolvedDraft()) return;
     if (operation === "delete" && !confirm(`${axis === "row" ? "項目の行" : "系列の列"}を削除しますか？「元に戻す」で復元できます。`)) return;
     const result = commit((model) => reshape(model, target, operation, index), "表の構成を変更しました。", () => {
       if (operation === "add") active[axis] = (axis === "row" ? current().items : current().series).length;
@@ -474,7 +489,7 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
   }
 
   function restore(action) {
-    if (draft) { finishDraft({ cancel: true }); return; }
+    if (!requireResolvedDraft()) return;
     if (action === "undo") history.undo();
     else history.redo();
     redraw();
@@ -496,7 +511,7 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
   }
 
   async function exportFile(format) {
-    if (busy || !finishDraft({ focus: true })) return;
+    if (busy) return;
     startBusy("ファイルを作成しています…");
     const model = current();
     const scale = Number(find("[data-scale]").value);
@@ -514,13 +529,13 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
       download(`${name}.${format}`, file);
       if (format === "json" && model === current()) history.markSaved();
       updateHistory();
-      say(`${format.toUpperCase()}のダウンロードを開始しました。`);
+      say(`${format.toUpperCase()}のダウンロードを開始しました。${draft ? " 編集中の値は含めていません。" : ""}`);
     } catch (error) { say(error.message, true); }
     finally { stopBusy(); }
   }
 
   async function importFile(file, kind) {
-    if (!file || busy || !finishDraft({ focus: true })) return;
+    if (!file || busy || !requireResolvedDraft()) return;
     const before = current();
     startBusy("ファイルを読み込んでいます…");
     try {
@@ -550,9 +565,9 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
     if (mark) { useMark(mark); return; }
     const hit = target.closest("button");
     if (!hit || hit.disabled) return;
-    if (hit.dataset.tab) { if (finishDraft({ focus: true })) goTo(hit.dataset.tab, true); return; }
+    if (hit.dataset.tab) { goTo(hit.dataset.tab, true); return; }
     if (hit.dataset.cell) {
-      if (!finishDraft({ focus: true })) return;
+      if (!requireResolvedDraft()) return;
       const [row, column] = hit.dataset.cell.split(":").map(Number);
       select(row, column, event.shiftKey);
       if (!event.shiftKey && (event.detail === 0 || event.detail > 1)) {
@@ -561,7 +576,7 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
       return;
     }
     if (hit.dataset.seriesId) {
-      if (!finishDraft({ focus: true })) return;
+      if (!requireResolvedDraft()) return;
       const column = current().series.findIndex(({ id }) => id === hit.dataset.seriesId) + 1;
       select(0, column, false, hit.dataset.seriesId);
       return;
@@ -572,6 +587,7 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
     }
     if (hit.dataset.output) { void exportFile(hit.dataset.output); return; }
     if (hit.dataset.file) {
+      if (!requireResolvedDraft()) return;
       fileKind = hit.dataset.file;
       const input = find("[data-file-input]");
       input.accept = fileKind === "json" ? ".json,application/json" : ".csv,.tsv,text/csv,text/tab-separated-values";
@@ -579,11 +595,23 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
       return;
     }
     const action = hit.dataset.action;
-    if (action === "confirm-value") {
-      if (!composing && draft?.input === direct) {
+    if (action === "confirm-value" || action === "apply-draft") {
+      if (!composing && draft && (action !== "confirm-value" || draft.input === direct)) {
         updateDraft();
         finishDraft({ focus: true });
       }
+      return;
+    }
+    if (action === "cancel-draft") { finishDraft({ cancel: true }); return; }
+    if (action === "return-draft" && draft) {
+      goTo(draft.input === direct ? "preview" : "data");
+      draft.input.focus();
+      return;
+    }
+    if (onFlow && action === "open-editor") { onFlow("integrated"); return; }
+    if (onFlow && action === "back-to-guide") { onFlow("steps"); return; }
+    if (action === "next" || action === "back") {
+      goTo(steps[steps.indexOf(panel) + (action === "next" ? 1 : -1)], true);
       return;
     }
     if (action === "undo" || action === "redo") { restore(action); return; }
@@ -598,8 +626,7 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
       } catch (error) { say(error.message, true); }
       return;
     }
-    if (!finishDraft({ focus: true })) return;
-    if (action === "next" || action === "back") goTo(steps[steps.indexOf(panel) + (action === "next" ? 1 : -1)], true);
+    if (!requireResolvedDraft()) return;
     if (action === "edit-cell") { startGridEdit(cellFor(active)); return; }
     if (action === "find-cell") { goTo("data"); focusCell(); }
     if (action === "open-settings") {
@@ -614,13 +641,11 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
         active = anchor = { row: 1, column: 1 };
         markedSeries = null;
       });
-      if (action === "new") goTo(mode === "steps" ? "type" : "data", true);
+      if (action === "new") {
+        if (onFlow) onFlow("steps");
+        else goTo(mode === "steps" ? "type" : "data", true);
+      }
     }
-  }, options);
-
-  root.addEventListener("focusin", (event) => {
-    const { target } = event;
-    if (target === direct && !draft) startDirect(target);
   }, options);
 
   root.addEventListener("input", (event) => {
@@ -630,22 +655,17 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
   }, options);
 
   root.addEventListener("compositionstart", (event) => {
-    if (event.target === draft?.input) composing = true;
+    if (event.target === direct && !draft) startDirect(direct);
+    if (event.target === draft?.input) {
+      composing = true;
+      updateHistory();
+    }
   }, options);
 
   root.addEventListener("compositionend", (event) => {
     composing = false;
     if (event.target === direct && !draft) startDirect(direct);
     if (event.target === draft?.input) updateDraft();
-  }, options);
-
-  root.addEventListener("focusout", (event) => {
-    if (event.target !== draft?.input) return;
-    const leaving = draft;
-    setTimeout(() => {
-      if (draft !== leaving || composing || document.activeElement === draft.input) return;
-      if (!draft.error) finishDraft();
-    }, 0);
   }, options);
 
   root.addEventListener("change", (event) => {
@@ -678,6 +698,7 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
       }
       return;
     }
+    if (draft && key === "Escape") { event.preventDefault(); finishDraft({ cancel: true }); return; }
     const editable = target.matches("input, textarea, select");
     if (!editable && (event.ctrlKey || event.metaKey) && /^(z|y)$/i.test(key)) {
       event.preventDefault();
@@ -690,11 +711,12 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
       const [row, column] = target.dataset.cell.split(":").map(Number);
       if (arrow || key === "Home" || key === "End") {
         event.preventDefault();
-        if (!finishDraft({ focus: true })) return;
+        if (!requireResolvedDraft()) return;
         const [r, c] = arrow ?? [0, 0];
         moveCell(row + r, key === "Home" ? 0 : key === "End" ? current().series.length : column + c, event.shiftKey);
       } else if (key === "Enter" || key === "F2") {
         event.preventDefault();
+        if (!requireResolvedDraft()) return;
         select(row, column);
         startGridEdit(target);
       }
@@ -724,12 +746,31 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
   }, options);
   viewport.addEventListener("change", () => updatePanels(), options);
 
+  if (onFlow) {
+    const bar = find(".step-actions") ?? find(".history");
+    button(bar, mode === "steps" ? "統合編集画面へ" : "作成ガイドへ", mode === "steps" ? "open-editor" : "back-to-guide");
+  }
   redraw();
   updatePanels();
+  if (handoff?.draft) {
+    const { direct: wasDirect, value } = handoff.draft;
+    if (wasDirect) {
+      startDirect(direct);
+      direct.value = value;
+      updateDraft();
+    } else startGridEdit(cellFor(active), value, false);
+  }
   return {
     get model() { return current(); },
     get hasUncommittedEdit() { return composing || Boolean(draft && draft.input.value !== draft.initialValue); },
-    beforeSwitch() { return finishDraft({ focus: true }); },
+    beforeSwitch() { return !busy && requireResolvedDraft(); },
+    handoff() {
+      if (busy || composing) return null;
+      return {
+        active: { ...active }, anchor: { ...anchor }, markedSeries,
+        draft: draft ? { direct: draft.input === direct, value: draft.input.value } : null
+      };
+    },
     destroy() { events.abort(); }
   };
 }
@@ -738,23 +779,37 @@ const studio = document.querySelector("#studio");
 const variants = document.querySelector("#variants");
 if (studio && variants) {
   const histories = new Map();
+  const guided = new URLSearchParams(location.search).get("flow") === "guided";
+  const history = guided ? makeHistory(sample()) : null;
   let controller;
+  if (guided) {
+    document.querySelector(".header-note").textContent = "第4次 · 統合UI候補";
+    document.querySelector(".intro p").textContent = "新規グラフは作成ガイドから、手元のグラフは統合編集画面から開けます。";
+    document.querySelector("details.comparison").hidden = true;
+    variants.querySelectorAll('[data-mode="table"],[data-mode="chart"]').forEach((node) => node.remove());
+    variants.querySelector('[data-mode="steps"]').textContent = "C 作成ガイド";
+    variants.querySelector('[data-mode="integrated"]').textContent = "D 統合編集";
+  }
   function open(mode) {
-    if (controller && !controller.beforeSwitch()) return;
+    const handoff = guided ? controller?.handoff() : null;
+    if (controller && (guided ? !handoff : !controller.beforeSwitch())) return;
     controller?.destroy();
-    if (!histories.has(mode)) histories.set(mode, makeHistory(sample()));
-    controller = mountStudio(studio, { mode, history: histories.get(mode) });
-    for (const choice of variants.querySelectorAll("button")) choice.setAttribute("aria-pressed", String(choice.dataset.mode === mode));
+    if (!guided && !histories.has(mode)) histories.set(mode, makeHistory(sample()));
+    controller = mountStudio(studio, { mode, history: history ?? histories.get(mode), handoff, onFlow: guided ? open : null });
+    for (const choice of variants.querySelectorAll("button")) {
+      choice.setAttribute("aria-pressed", String(choice.dataset.mode === mode));
+      if (handoff && choice.dataset.mode === mode) choice.focus();
+    }
   }
   variants.addEventListener("click", (event) => {
     const mode = event.target.closest("[data-mode]")?.dataset.mode;
     if (mode && mode !== studio.dataset.mode) open(mode);
   });
   window.addEventListener("beforeunload", (event) => {
-    if (!controller?.hasUncommittedEdit && ![...histories.values()].some((history) => history.dirty)) return;
+    if (!controller?.hasUncommittedEdit && !history?.dirty && ![...histories.values()].some((history) => history.dirty)) return;
     event.preventDefault();
     event.returnValue = true;
   });
   const requestedMode = location.hash.slice(1);
-  open(["table", "chart", "steps", "integrated"].includes(requestedMode) ? requestedMode : "integrated");
+  open((guided ? ["steps", "integrated"] : ["table", "chart", "steps", "integrated"]).includes(requestedMode) ? requestedMode : "integrated");
 }

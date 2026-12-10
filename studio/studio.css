@@ -286,3 +286,5 @@ summary { display: list-item; padding-top: 10px; cursor: pointer; color: var(--g
 [data-direct-container] > button {
   margin-top: .5rem;
 }
+
+[data-pending-controls]:not([hidden]) { margin-block: .5rem; }

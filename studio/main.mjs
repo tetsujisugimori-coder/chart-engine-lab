@@ -51,6 +51,7 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
   let panel = mode === "steps" ? "type" : mode === "chart" ? "preview" : "data";
   let anchor = { row: 1, column: 1 }, active = { ...anchor };
   let draft = null, fileKind = null, busy = false, markedSeries = null;
+  let composing = false;
 
   function say(text = "", error = false) {
     status.textContent = text;
@@ -58,7 +59,15 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
   }
 
   function updateHistory() {
-    find("[data-dirty]").textContent = history.dirty ? "未保存の変更" : "変更なし";
+    const badge = find("[data-dirty]");
+    const state = draft ? (draft.error ? "invalid" : "editing") : history.dirty ? "unsaved" : "saved";
+    badge.dataset.saveState = state;
+    badge.textContent = {
+      invalid: "入力の修正が必要",
+      editing: "編集中・未確定",
+      unsaved: "未保存の変更",
+      saved: "未保存の変更なし"
+    }[state];
     find('[data-action="undo"]').disabled = !history.canUndo && !draft;
     find('[data-action="redo"]').disabled = !history.canRedo;
     find('[data-action="row-add"]').disabled = current().items.length >= MAX_CHART_ITEMS;
@@ -314,7 +323,7 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
     input.setAttribute("aria-describedby", note.id);
     cell.hidden = true;
     input.value = initialText ?? previous;
-    draft = { input, target: { ...active }, cell, note, error: "" };
+    draft = { input, target: { ...active }, cell, note, error: "", initialValue: previous };
     input.focus();
     if (initialText === undefined) input.select();
     updateDraft();
@@ -322,7 +331,7 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
 
   function startDirect(input) {
     if (draft || !active.row || !active.column) return;
-    draft = { input, target: { ...active }, error: "" };
+    draft = { input, target: { ...active }, error: "", initialValue: input.value };
     updateDraft();
   }
 
@@ -346,12 +355,14 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
 
   function finishDraft({ cancel = false, focus = false } = {}) {
     if (!draft) return true;
+    if (composing && !cancel) return false;
     if (!cancel && draft.error) {
       if (focus) draft.input.focus();
       return false;
     }
     const { candidate, input, cell, note, target: draftTarget } = draft;
     draft = null;
+    composing = false;
     if (cell) {
       input.remove();
       note.remove();
@@ -381,6 +392,7 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
     paintSelection({ rebuildStructure: false });
     updateHistory();
     if (focus && cell) focusCell();
+    if (focus && input === direct) find('[data-action="confirm-value"]').focus();
     say(cancel ? "編集を取り消しました。" : changed ? "変更を反映しました。" : "");
     return true;
   }
@@ -567,6 +579,13 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
       return;
     }
     const action = hit.dataset.action;
+    if (action === "confirm-value") {
+      if (!composing && draft?.input === direct) {
+        updateDraft();
+        finishDraft({ focus: true });
+      }
+      return;
+    }
     if (action === "undo" || action === "redo") { restore(action); return; }
     if (action?.startsWith("row-") || action?.startsWith("column-")) { changeShape(action, hit); return; }
     if (action === "paste-text") { paste(find("[data-paste-text]").value); return; }
@@ -610,7 +629,12 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
     if (event.target === draft?.input) updateDraft();
   }, options);
 
+  root.addEventListener("compositionstart", (event) => {
+    if (event.target === draft?.input) composing = true;
+  }, options);
+
   root.addEventListener("compositionend", (event) => {
+    composing = false;
     if (event.target === direct && !draft) startDirect(direct);
     if (event.target === draft?.input) updateDraft();
   }, options);
@@ -619,7 +643,7 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
     if (event.target !== draft?.input) return;
     const leaving = draft;
     setTimeout(() => {
-      if (draft !== leaving || document.activeElement === draft.input) return;
+      if (draft !== leaving || composing || document.activeElement === draft.input) return;
       if (!draft.error) finishDraft();
     }, 0);
   }, options);
@@ -642,7 +666,7 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
   }, options);
 
   root.addEventListener("keydown", (event) => {
-    if (event.isComposing) return;
+    if (event.isComposing || composing) return;
     const target = event.target;
     const key = event.key;
     if (target === draft?.input) {
@@ -704,6 +728,7 @@ export function mountStudio(root, { mode = "integrated", history = makeHistory(s
   updatePanels();
   return {
     get model() { return current(); },
+    get hasUncommittedEdit() { return composing || Boolean(draft && draft.input.value !== draft.initialValue); },
     beforeSwitch() { return finishDraft({ focus: true }); },
     destroy() { events.abort(); }
   };
@@ -726,9 +751,10 @@ if (studio && variants) {
     if (mode && mode !== studio.dataset.mode) open(mode);
   });
   window.addEventListener("beforeunload", (event) => {
-    if (![...histories.values()].some((history) => history.dirty)) return;
+    if (!controller?.hasUncommittedEdit && ![...histories.values()].some((history) => history.dirty)) return;
     event.preventDefault();
     event.returnValue = true;
   });
-  open("integrated");
+  const requestedMode = location.hash.slice(1);
+  open(["table", "chart", "steps", "integrated"].includes(requestedMode) ? requestedMode : "integrated");
 }

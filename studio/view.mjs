@@ -70,7 +70,7 @@ export function layout(root, mode) {
           <div class="selected-box" data-selection-zone>
             <p data-selection></p>
             <div class="toolbar"><button type="button" data-action="find-cell">対応セルを開く</button><button type="button" data-action="open-settings">このグラフの設定</button></div>
-            <div data-direct-container hidden><label class="setting"><span data-direct-label>選択した値</span><input data-direct-value type="text" inputmode="decimal" aria-describedby="direct-problem"></label><small class="input-problem" id="direct-problem"></small></div>
+            <div data-direct-container hidden><label class="setting"><span data-direct-label>選択した値</span><input data-direct-value type="text" inputmode="decimal" aria-describedby="direct-hint direct-problem"></label><small id="direct-hint">半角の数値　例 165、-0.5</small><small class="input-problem" id="direct-problem"></small><button type="button" data-action="confirm-value">値を確定</button></div>
           </div>
           <div class="toolbar legend-actions" data-series aria-label="グラフの系列を選択"></div>
         </div>

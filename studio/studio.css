@@ -271,3 +271,18 @@ summary { display: list-item; padding-top: 10px; cursor: pointer; color: var(--g
   .panel-body { padding: 10px 12px 13px; }
   .comparison dl { grid-template-columns: 1fr; }
 }
+
+[data-save-state="editing"], [data-save-state="unsaved"] {
+  color: #68400d;
+  background: #fff3d3;
+}
+[data-save-state="invalid"] {
+  color: #861f30;
+  background: #fde9ed;
+}
+[data-direct-container] > small {
+  display: block;
+}
+[data-direct-container] > button {
+  margin-top: .5rem;
+}

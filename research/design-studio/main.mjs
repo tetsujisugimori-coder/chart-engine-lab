@@ -61,8 +61,16 @@ function dataTable() {
   const body = node(table,"tbody");
   model.items.forEach(({ label },index) => {
     const row = node(body,"tr");
-    node(row,"th",label).scope = "row";
-    for (const entry of series) node(row,"td",String(entry.values[index]));
+    node(row, "th", label).scope = "row";
+    for (const entry of series) {
+      const cell = node(row, "td");
+      const button = node(cell, "button", String(entry.values[index]));
+      button.type = "button";
+      button.dataset.selectItem = model.items[index].id;
+      button.dataset.selectSeries = entry.id;
+      button.setAttribute("aria-label", `${label}・${entry.name}・${entry.values[index]} ${model.unit}`.trim());
+      button.setAttribute("aria-pressed", "false");
+    }
   });
 }
 
@@ -85,7 +93,19 @@ function updateMetrics(baseline, elapsed) {
 
 function redraw() {
   scheduled = 0;
-  model = fixture(byId("dataset").value,byId("type").value);
+  const seriesCase = byId("series-case").value;
+  const chartType = byId("type");
+  chartType.querySelector('[value="combo"]').disabled = seriesCase === "remove";
+  if (chartType.value === "combo" && seriesCase === "remove") {
+    chartType.value = "bar";
+    byId("status").textContent = "複合グラフには2系列以上が必要です。棒グラフに切り替えました。";
+  }
+  model = fixture(byId("dataset").value, chartType.value);
+  if (seriesCase === "rename") model.series[0].name = "第1系列（改名）";
+  if (seriesCase === "add") {
+    model.series.push({ id:"series-2", name:"第3系列（追加）", color:"#6d4ca0", values:[24, 36, 42, 38, 56] });
+  }
+  if (seriesCase === "remove") model.series.pop();
   const baseline = drawChart(standard,model,themes.standard);
   const before = performance.now();
   graph = drawChart(styled,model,style);
@@ -97,7 +117,7 @@ function redraw() {
 function schedule() {
   if (!scheduled) scheduled = requestAnimationFrame(redraw);
 }
-for (const key of ["dataset","type","preset"]) {
+for (const key of ["dataset","type","preset","series-case"]) {
   byId(key).addEventListener("change", () => {
     if (key === "preset") {
       style = { ...themes[preset.value] };
@@ -134,34 +154,50 @@ byId("load").onchange = async (event) => {
     byId("status").textContent = "設定を読み込みました。";
   } catch (error) { byId("status").textContent = "設定を読み込めません。 " + error.message; }
 };
-for (const host of [standard,styled]) {
-  host.addEventListener("click",(event) => {
+function selectDatum(item, series, description) {
+  for (const mark of document.querySelectorAll("[data-item-id][data-series-id]")) {
+    mark.classList.toggle("chart-mark-selected", mark.dataset.itemId === item && mark.dataset.seriesId === series);
+  }
+  for (const button of document.querySelectorAll("[data-select-item][data-select-series]")) {
+    const selected = button.dataset.selectItem === item && button.dataset.selectSeries === series;
+    button.setAttribute("aria-pressed", String(selected));
+  }
+  byId("selected").textContent = description;
+}
+
+for (const host of [standard, styled]) {
+  host.addEventListener("click", (event) => {
     const mark = event.target.closest("[data-item-id][data-series-id]");
-    if (!mark) return;
-    for (const element of document.querySelectorAll(".chart-mark-selected")) element.classList.remove("chart-mark-selected");
-    for (const element of document.querySelectorAll("[data-item-id][data-series-id]")) {
-      if (element.dataset.itemId === mark.dataset.itemId && element.dataset.seriesId === mark.dataset.seriesId) element.classList.add("chart-mark-selected");
-    }
-    byId("selected").textContent = mark.querySelector("title").textContent;
+    if (mark) selectDatum(mark.dataset.itemId, mark.dataset.seriesId, mark.querySelector("title").textContent);
   });
 }
+byId("table").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-select-item]");
+  if (button) selectDatum(button.dataset.selectItem, button.dataset.selectSeries, button.getAttribute("aria-label"));
+});
 byId("save").onclick = () => download(new Blob([JSON.stringify({ schemaVersion:1, style },null,2)],{type:"application/json"}),"chart-style-v1.json");
-for (const type of ["svg","png"]) {
+const outputButtons = ["svg", "png", "png2"].map(byId);
+for (const type of ["svg", "png", "png2"]) {
   byId(type).onclick = async () => {
     if (exportBusy) return;
     exportBusy = true;
-    byId("png").disabled = byId("svg").disabled = true;
+    for (const button of outputButtons) button.disabled = true;
     try {
       if (scheduled) {
         cancelAnimationFrame(scheduled);
         redraw();
       }
-      const image = exportChart(styled,graph,style);
-      const file = type === "svg" ? new Blob([image.text], {type:"image/svg+xml;charset=utf-8"}) : await pngBlob(image);
-      download(file,`chart-design.${type}`);
-      byId("status").textContent = `${type.toUpperCase()}を書き出しました。`;
+      const image = exportChart(styled, graph);
+      const isSvg = type === "svg";
+      const scale = type === "png2" ? 2 : 1;
+      const file = isSvg ? new Blob([image.text], {type:"image/svg+xml;charset=utf-8"}) : await pngBlob(image, scale);
+      download(file, isSvg ? "chart-design.svg" : scale === 2 ? "chart-design-2x.png" : "chart-design.png");
+      byId("status").textContent = isSvg ? "SVGを書き出しました。" : `PNG（${scale}倍）を書き出しました。`;
     } catch (error) { byId("status").textContent = error.message; }
-    finally { exportBusy = false; byId("png").disabled = byId("svg").disabled = false; }
+    finally {
+      exportBusy = false;
+      for (const button of outputButtons) button.disabled = false;
+    }
   };
 }
 byId("print").onclick = () => window.print();

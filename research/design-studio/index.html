@@ -18,8 +18,9 @@
 <div class="selectors">
 <label>サンプル<select id="dataset"><option value="visitors">月別の来館者数</option><option value="energy">月別の使用電力量</option></select></label>
 <label>グラフの種類<select id="type"><option value="bar">棒</option><option value="line">折れ線</option><option value="pie">円</option><option value="combo">複合</option></select></label>
-<label>用途別テンプレート<select id="preset"><option value="standard">標準</option><option value="business">ビジネス・報告書</option><option value="presentation">プレゼンテーション</option><option value="technical">研究・技術資料</option><option value="web" selected>Web展示・演出</option><option value="custom" disabled>個別設定</option></select></label>
+<label>用途別テンプレート<select id="preset"><option value="standard">標準</option><option value="business">ビジネス・報告書</option><option value="presentation">プレゼンテーション</option><option value="technical">研究・技術資料</option><option value="web" selected>Web展示・演出</option><option value="education">教育・学習</option><option value="mobile">携帯閲覧</option><option value="print">白黒印刷</option><option value="custom" disabled>個別設定</option></select></label>
 </div>
+<label class="series-study">系列の比較条件<select id="series-case"><option value="standard">元の系列（2件）</option><option value="rename">第1系列の名称変更</option><option value="add">第3系列を追加</option><option value="remove">第2系列を削除</option></select></label>
 <section class="comparison" aria-label="標準と比較版">
 <article class="card"><header><h2>標準</h2></header><div id="standard" data-region-label="標準グラフ"></div></article>
 <article class="card"><header><h2 id="styled-title">比較版</h2></header><div id="styled" data-region-label="デザイン比較版グラフ"></div></article>
@@ -32,11 +33,11 @@
 </section>
 <section class="work-panel summary" aria-labelledby="review-heading">
 <header><h2 id="review-heading">出力・評価</h2></header>
-<div class="buttons"><button type="button" id="save">設定JSONを保存</button><label class="file">設定JSONを開く<input type="file" id="load" accept=".json,application/json"></label><button type="button" id="svg">SVG</button><button type="button" id="png">PNG</button><button type="button" id="print">印刷</button></div>
+<div class="buttons"><button type="button" id="save">設定JSONを保存</button><label class="file">設定JSONを開く<input type="file" id="load" accept=".json,application/json"></label><button type="button" id="svg">SVG</button><button type="button" id="png">PNG</button><button type="button" id="png2">PNG 2倍</button><button type="button" id="print">印刷</button></div>
 <p id="status" role="status"></p>
 <dl id="metrics"></dl>
 <p>コントラスト値は本文と背景色の組み合わせです。グラフ要素や色覚多様性の検査は、凡例と模様・線種・データ一覧も確認してください。</p>
-<details><summary>同じデータを表で確認</summary><div class="table-scroll" id="table"></div></details>
+<details><summary>同じデータを表で確認</summary><div class="table-scroll" id="table" tabindex="0" role="region" aria-label="比較用データ表"></div></details>
 <details><summary>研究と評価の条件</summary><p>装飾は描画後のレイヤーです。座標や軸の目盛値は同じです。余白は図全体に掛かり、印刷には静止した白地版も選択できます。</p><p>JSONにはスタイルだけが入ります。操作時間にはブラウザーのDOM更新が含まれ、実機試験とは別です。</p></details>
 </section>
 </div>

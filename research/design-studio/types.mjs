@@ -98,6 +98,40 @@ function donut() {
   showTable(["月","人数（人）","割合（%）"],chart.items.map(({ label },index) =>
     [label,series.values[index],(100*series.values[index]/total).toFixed(1)]));
 }
-const draw = { scatter, area, donut };
+function bars(orientation, stacked, percentage = false) {
+  const chart = fixture("visitors", "bar");
+  const original = chart.series.map(({ values }) => values.slice());
+  const totals = chart.items.map((_, index) => original.reduce((sum, values) => sum + values[index], 0));
+  chart.appearance.barOrientation = orientation;
+  chart.appearance.barMode = stacked ? "stacked" : "grouped";
+  chart.appearance.showStackTotals = stacked && !percentage;
+  if (percentage) {
+    chart.unit = "%";
+    chart.title = "月別の来館者構成比";
+    chart.appearance.leftAxisTitle = "各月内の構成比";
+    chart.series.forEach((series, column) => {
+      series.values = original[column].map((value, index) => 100 * value / totals[index]);
+    });
+  }
+  drawChart(host, chart, themes.business);
+  method.textContent = percentage
+    ? "合計が正のサンプルです。各月の合計を100%とし、表に人数と構成比を併記します。"
+    : stacked ? "各月の人数を系列別に積み上げ、合計と内訳を表示します。"
+      : "項目名を縦に並べ、人数を共通の横軸で比較します。";
+  const headings = ["月", ...chart.series.map(({ name }) => name + "（人）")];
+  if (percentage) headings.push(...chart.series.map(({ name }) => name + "（%）"));
+  showTable(headings, chart.items.map(({ label }, index) => {
+    const row = [label, ...original.map((values) => values[index])];
+    if (percentage) row.push(...chart.series.map(({ values }) => values[index].toFixed(1)));
+    return row;
+  }));
+}
+
+const draw = {
+  scatter, area, donut,
+  horizontal:() => bars("horizontal", false),
+  stacked:() => bars("vertical", true),
+  percent:() => bars("vertical", true, true),
+};
 kind.onchange = () => draw[kind.value]();
 draw[kind.value]();

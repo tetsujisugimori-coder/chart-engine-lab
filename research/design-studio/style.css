@@ -45,7 +45,8 @@ legend {padding:0 .35rem;font-weight:700}
 .chart-scroll svg {display:block;width:100%;height:auto;min-width:min(100%,390px)!important}
 .chart-legend {display:flex;flex-wrap:wrap;gap:.35rem .9rem;padding:0;list-style:none}
 .chart-legend-entry {display:flex;align-items:center;gap:.3rem}
-.chart-legend-entry>span:first-child {width:1em;height:1em;border:1px solid currentColor;border-radius:.15em}
+.chart-swatch {width:1em;height:1em;display:grid;place-items:center}
+.chart-swatch svg {display:block;width:100%;height:100%;overflow:visible}
 .chart-accessible-data {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .chart-figure .chart-mark-selected {outline:2px solid currentColor;outline-offset:2px}
 .chart-figure .reveal {animation:reveal 350ms ease-out}
@@ -69,3 +70,9 @@ label:not(.check):not(.file) {grid-template-columns:minmax(0,1fr)}
 label:not(.check):not(.file)>input, label>select {min-width:0;width:100%}
 .card {overflow:hidden}
 #bench-host img {display:block;width:min(100%,640px);height:auto}
+
+.chart-legend[hidden] {display:none}
+.series-study {max-width:23rem;margin-bottom:1rem}
+.table-scroll:focus-visible {outline-offset:-2px}
+.table-scroll button[aria-pressed="true"] {background:#cce5d9;text-decoration:underline}
+@media print {.chart-figure .reveal {animation:none}.series-study {display:none}}

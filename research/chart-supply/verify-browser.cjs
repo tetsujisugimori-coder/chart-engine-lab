@@ -56,7 +56,15 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         const readonly = mountSuppliedChart(two, createChartBlock("b"));
         let changesA = 0;
         let changesB = 0;
-        writable.subscribe((snapshot) => { changesA++; snapshot.title = "外部からの変更"; });
+        let reentrant;
+        let nextListenerTitle;
+        writable.subscribe((snapshot) => {
+          changesA++;
+          snapshot.title = "外部からの変更";
+          try { writable.update(snapshot); }
+          catch (error) { reentrant = error.message; }
+        });
+        writable.subscribe((snapshot) => { nextListenerTitle = snapshot.title; });
         readonly.subscribe(() => changesB++);
         writable.update({ ...writable.snapshot(), title: "独立" });
         try { readonly.update({ ...readonly.snapshot(), title: "拒否" }); }
@@ -64,10 +72,13 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
           const updateError = error.message;
           const title = writable.snapshot().title;
           writable.destroy();
-          return { changesA, changesB, title, updateError, disposed: !one.childNodes.length, readonlyVisible: Boolean(two.childNodes.length) };
+          return { changesA, changesB, title, updateError, reentrant, nextListenerTitle,
+            disposed: !one.childNodes.length, readonlyVisible: Boolean(two.childNodes.length) };
         }
       });
-      assert.deepEqual(isolation, { changesA: 1, changesB: 0, title: "独立", updateError: "このグラフは閲覧専用です。", disposed: true, readonlyVisible: true });
+      assert.deepEqual(isolation, { changesA: 1, changesB: 0, title: "独立", updateError: "このグラフは閲覧専用です。",
+        reentrant: "グラフ変更の通知が終わってから更新してください。", nextListenerTitle: "独立",
+        disposed: true, readonlyVisible: true });
       assert.deepEqual(errors, []);
     });
   }

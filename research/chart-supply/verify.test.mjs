@@ -54,6 +54,8 @@ test("対象行だけを入れ替え、混在改行・重複ID・フェンスを
   assert.equal(updated, source.replace(second, serializeChartBlock(replacement)));
   assert.throws(() => right.replace("別の本文" + source, replacement), /文書が更新/);
   assert.throws(() => right.replace(source, { ...replacement, id: "mismatch" }), /ID/);
+  right.model.id = "outsider";
+  assert.throws(() => right.replace(source, right.model), /ID/);
 });
 
 test("未知版のMarkdownブロックをエラーとして識別する", () => {

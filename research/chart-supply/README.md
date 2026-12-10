@@ -13,7 +13,7 @@ Chart-engine-lab内の供給候補。Memo-Nexus側の統合、保存方式の変
 | 対象 | 現行実装と供給設計への反映 |
 | --- | --- |
 | [Chartブロック](https://github.com/tetsujisugimori-coder/memo/blob/4237b93735acb62e7e95934348119612c5188bce/chart-block-utils.js#L877-L925) | スキーマ1のJSONをUTF-8の16進符号化でMarkdownコメントに格納。コードフェンス・画像ブロックを除く既存アダプターを使用。元行と期待スナップショットが一致したときだけ置換候補を生成 |
-| [Markdown編集](https://github.com/tetsujisugimori-coder/memo/blob/4237b93735acb62e7e95934348119612c5188bce/app.js#L11535-L11584) | 編集中のスナップショットと選択した対象ブロックを照合して文書へ反映。供給側では最新の全文と対象ブロックを照合し、異なる文書・同IDの重複箇所への誤上書きを防止 |
+| [Markdown編集](https://github.com/tetsujisugimori-coder/memo/blob/4237b93735acb62e7e95934348119612c5188bce/app.js#L11535-L11584) | 編集中のスナップショットと選択した対象ブロックを照合して文書へ反映。供給側は最新の全文と対象箇所を照合し、同IDの重複箇所を区別する。本文が同じ別ノートも区別できるよう、ホストがノートIDと期待版を照合する |
 | [保存の衝突検出](https://github.com/tetsujisugimori-coder/memo/blob/4237b93735acb62e7e95934348119612c5188bce/app.js#L2641-L2657) と [保存基盤](https://github.com/tetsujisugimori-coder/memo/blob/4237b93735acb62e7e95934348119612c5188bce/note-save-foundation.js#L201-L229) | ノート本体と基底版照合はホストが所有。Chartから得た編集確定値はホストが既存の保存経路でコミットし、成功後に保存済みと表示する。衝突時は元ノートを維持し、既存の競合復旧へ渡す |
 | [ローカルMarkdown](https://github.com/tetsujisugimori-coder/memo/blob/4237b93735acb62e7e95934348119612c5188bce/local-markdown.js) | front matterと本文を保存する責任はホスト側。置換試作は対象行だけを変更し、前後の改行、本文、別グラフの字列を維持する |
 
@@ -31,6 +31,8 @@ Chart-engine-lab内の供給候補。Memo-Nexus側の統合、保存方式の変
 | 保存・復元 | `writeChartSnapshot(model)`、`readChartSnapshot(text)`。包みの `schemaVersion: 1` とChartの `schemaVersion: 1` を別管理。JSON構文、未知の版、項目・系列数、全行の有限な値を検証し、失敗時はグラフやホスト文書を更新しない |
 
 供給APIは `0.2.0-preview.1`。前回のデザイン工房API `0.1.0` に対する置換契約は未制定。依存するCore、描画、アダプターを同一のGit版で固定し、互換性のない変更にはメジャー更新、保存形式の変更には独立したスキーマ更新と旧版の読み戻しを必要とする。採用前にリビジョン衝突、外部保存、障害時の退避、旧版契約、一方の削除・破棄と他方の継続、テンプレートと出力の整合性をホスト側で検証する。Memo-Nexus側の窓口は [#475](https://github.com/tetsujisugimori-coder/memo/issues/475)。
+
+通知中に同じインスタンスを再更新するとエラーを返す。通知を受けて同じグラフを更新する場合は通知完了後に行う。通知にはリスナーごとにコピーを渡すので、リスナーによる変更はモデルと他の購読者に伝播しない。
 
 ## 確認
 

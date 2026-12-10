@@ -56,10 +56,11 @@ export function prepareMarkdownCharts(markdown) {
     }
     try {
       const model = validateChart(parseChartBlockLine(block.raw, { normalize: false }));
+      const targetId = model.id;
       return [{ model, replace(current, next) {
         if (current !== original) throw new Error("文書が更新されています。読み直してから反映してください。");
         const validated = validateChart(next);
-        if (validated.id !== model.id) throw new Error("グラフIDが変わっています。");
+        if (validated.id !== targetId) throw new Error("グラフIDが変わっています。");
         return replaceChartBlock(original, { ...block, start: offset }, validated);
       } }];
     } catch (error) {
@@ -72,7 +73,9 @@ export function prepareMarkdownCharts(markdown) {
 export function mountSuppliedChart(host, initialChart, { editable = false } = {}) {
   let chart = validateChart(initialChart);
   let disposed = false;
-  const listeners = new Set();
+  let notifying = false;
+  const events = new EventTarget();
+  const subscriptions = new AbortController();
   const refresh = () => render(host, chart);
   refresh();
   return {
@@ -80,23 +83,28 @@ export function mountSuppliedChart(host, initialChart, { editable = false } = {}
     update(next) {
       if (disposed) throw new Error("グラフの表示を終了しています。");
       if (!editable) throw new Error("このグラフは閲覧専用です。");
+      if (notifying) throw new Error("グラフ変更の通知が終わってから更新してください。");
       const candidate = validateChart(next);
       if (candidate.id !== chart.id) throw new Error("保存済みの対象グラフを選び直してください。");
       if (JSON.stringify(candidate) === JSON.stringify(chart)) return false;
       chart = candidate;
       refresh();
-      for (const listener of [...listeners]) listener(structuredClone(chart));
+      notifying = true;
+      try { events.dispatchEvent(new CustomEvent("change", { detail: candidate })); }
+      finally { notifying = false; }
       return true;
     },
     subscribe(listener) {
       if (disposed) throw new Error("グラフの表示を終了しています。");
-      listeners.add(listener);
-      return () => listeners.delete(listener);
+      if (typeof listener !== "function") throw new TypeError("変更通知の関数を指定してください。");
+      const callback = (event) => listener(structuredClone(event.detail));
+      events.addEventListener("change", callback, { signal: subscriptions.signal });
+      return () => events.removeEventListener("change", callback);
     },
     destroy() {
       if (disposed) return;
       disposed = true;
-      listeners.clear();
+      subscriptions.abort();
       host.replaceChildren();
     }
   };

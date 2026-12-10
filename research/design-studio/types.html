@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>グラフ種類の試作 | Chart Engine Lab</title>
+<link rel="stylesheet" href="./style.css"><script type="module" src="./types.mjs"></script>
+</head><body>
+<header class="topbar"><div class="page"><a class="brand" href="./index.html">グラフデザイン工房</a></div></header>
+<main class="page"><header class="intro"><h1>グラフ種類の試作</h1><p>散布図・面・ドーナツを切り替えます。</p></header>
+<label>グラフの種類<select id="kind"><option value="scatter">散布図</option><option value="area">面グラフ</option><option value="donut">ドーナツ</option></select></label>
+<section class="card page-section"><div id="preview"></div></section>
+<p id="method"></p>
+<section class="page-section" id="data-table"></section>
+</main></body></html>

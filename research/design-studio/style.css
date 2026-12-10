@@ -1,0 +1,71 @@
+:root {color-scheme:light;--ink:#182a29;--muted:#4c605b;--line:#d3ded6;--paper:#f2f6ef;--accent:#17594a;font:16px/1.55 "Yu Gothic UI",system-ui,sans-serif}
+* {box-sizing:border-box}
+body {margin:0;background:var(--paper);color:var(--ink)}
+.page {max-width:80rem;margin:auto;padding-inline:clamp(.8rem,3vw,2.8rem)}
+.topbar {background:#163b32;color:white}
+.topbar .page {display:flex;flex-wrap:wrap;gap:.6rem 2rem;justify-content:space-between;align-items:center;min-height:3.7rem;padding-block:.65rem}
+.topbar a {color:inherit;text-underline-offset:.25em}
+.brand {font-weight:700;text-decoration:none}
+nav {display:flex;flex-wrap:wrap;gap:.6rem 1.25rem}
+.intro {padding-block:clamp(1rem,4vw,2.4rem) .9rem}
+h1,h2,p {margin:0}
+h1 {font-size:clamp(1.85rem,4.5vw,3.3rem);letter-spacing:-.035em;line-height:1.18}
+h2 {font-size:1.08rem}
+.intro p {margin-top:.6rem;color:var(--muted)}
+.selectors,.lower,.comparison,.control-grid {display:grid;gap:.8rem}
+.selectors {grid-template-columns:repeat(3,minmax(0,1fr));margin:.5rem 0 1rem}
+.comparison,.lower {grid-template-columns:repeat(2,minmax(0,1fr))}
+.card,.work-panel {background:white;border:1px solid var(--line);border-radius:.6rem;min-width:0}
+.card>header,.work-panel>header {border-bottom:1px solid var(--line);padding:.65rem .9rem}
+.work-panel {padding:0 .9rem .9rem}
+.work-panel>header {margin:0 -.9rem .8rem}
+.lower {margin:.85rem 0 2.5rem}
+.selection {padding:.55rem .8rem;background:#e0ede5;border-radius:.35rem;margin-top:.65rem;color:#244a3d}
+label {display:grid;gap:.25rem;font-weight:600;font-size:.87rem;min-width:0}
+input,select,button {font:inherit;color:inherit;max-width:100%}
+input:not([type=checkbox]),select,button,.file {border:1px solid #adbfb5;border-radius:.32rem;background:white;min-height:2.65rem;padding:.4rem .55rem}
+input[type=color] {width:100%;padding:.2rem;cursor:pointer}
+button,.file {background:#eef6ef;color:#1b493b;cursor:pointer;font-weight:650}
+button:hover,.file:hover {background:#e0eee4}
+button:disabled {opacity:.6;cursor:default}
+:focus-visible {outline:2px solid #0c6950;outline-offset:2px}
+.buttons {display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
+.file {position:relative;display:flex;align-items:center;font-size:1rem}
+.file:focus-within {outline:2px solid #0c6950;outline-offset:2px}
+.file input {position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+fieldset {margin:0 0 .65rem;border:1px solid var(--line);padding:.65rem;min-width:0;border-radius:.35rem}
+legend {padding:0 .35rem;font-weight:700}
+.control-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+.check {display:flex;align-items:center;min-height:2.5rem;gap:.3rem}
+.check input {accent-color:var(--accent)}
+.chart-figure {margin:0;color:var(--chart-ink,#18233c);background:var(--chart-paper,#fff);padding:var(--chart-padding,12px);font-family:var(--chart-font,system-ui)}
+.chart-caption {font-size:1rem;font-weight:700}
+.chart-unit,.chart-legend {margin:.3rem 0;font-size:.84rem}
+.chart-scroll {overflow:auto;max-width:100%}
+.chart-scroll svg {display:block;width:100%;height:auto;min-width:min(100%,390px)!important}
+.chart-legend {display:flex;flex-wrap:wrap;gap:.35rem .9rem;padding:0;list-style:none}
+.chart-legend-entry {display:flex;align-items:center;gap:.3rem}
+.chart-legend-entry>span:first-child {width:1em;height:1em;border:1px solid currentColor;border-radius:.15em}
+.chart-accessible-data {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.chart-figure .chart-mark-selected {outline:2px solid currentColor;outline-offset:2px}
+.chart-figure .reveal {animation:reveal 350ms ease-out}
+@keyframes reveal {from {opacity:.3} to {opacity:1}}
+@media(prefers-reduced-motion:reduce) {.chart-figure .reveal {animation:none}}
+.summary dl {display:grid;grid-template-columns:1fr auto;gap:.1rem .55rem;margin:.75rem 0;font-size:.9rem}
+.summary dd {margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.summary p,.summary details {color:var(--muted);font-size:.9rem;margin-top:.55rem}
+.summary details summary {color:var(--ink);cursor:pointer}
+.table-scroll {overflow:auto}
+table {border-collapse:collapse;width:100%;font-size:.86rem}
+th,td {border-bottom:1px solid var(--line);text-align:left;padding:.3rem .5rem}
+th {white-space:nowrap}
+td {font-variant-numeric:tabular-nums}
+.page-section {margin-block:1rem}
+pre {white-space:pre-wrap;overflow-wrap:anywhere}
+#bench-host svg, #bench-host canvas {display:block;width:min(100%,640px);height:auto;border:1px solid var(--line);background:white}
+@media(max-width:740px) {.comparison,.lower {grid-template-columns:1fr}.control-grid {grid-template-columns:repeat(2,minmax(0,1fr))}.selectors {grid-template-columns:repeat(2,minmax(0,1fr))}.selectors label:last-child {grid-column:1/-1}}
+@media print {.topbar,.selectors,.lower,.selection {display:none}body {background:white}.comparison {display:block}.card {break-inside:avoid;margin:0 0 1rem}.chart-figure {print-color-adjust:exact}.chart-scroll {overflow:visible}}
+label:not(.check):not(.file) {grid-template-columns:minmax(0,1fr)}
+label:not(.check):not(.file)>input, label>select {min-width:0;width:100%}
+.card {overflow:hidden}
+#bench-host img {display:block;width:min(100%,640px);height:auto}

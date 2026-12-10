@@ -7,6 +7,96 @@ const url = new URL(process.argv[2] ?? "http://127.0.0.1:8791/research/design-st
 const output = process.argv[3];
 if (output) await mkdir(output,{recursive:true});
 
+async function rendered(page) {
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+}
+
+// Capture the generated file while avoiding automatic-download permission prompts
+// after repeated downloads. The original test below still checks actual downloads.
+async function generatedFile(page, selector) {
+  await page.evaluate(() => {
+    const create = URL.createObjectURL;
+    const click = HTMLAnchorElement.prototype.click;
+    window.generatedChartFile = null;
+    URL.createObjectURL = function (blob) {
+      const href = create.call(this, blob);
+      if (!window.generatedChartBlobs) window.generatedChartBlobs = new Map();
+      window.generatedChartBlobs.set(href, blob);
+      return href;
+    };
+    HTMLAnchorElement.prototype.click = function () {
+      const blob = window.generatedChartBlobs?.get(this.href);
+      if (!blob || !this.download) return click.call(this);
+      window.generatedChartBlobs.delete(this.href);
+      window.generatedChartFile = blob;
+      URL.createObjectURL = create;
+      HTMLAnchorElement.prototype.click = click;
+    };
+  });
+  await page.locator(selector).click();
+  await page.waitForFunction(() => window.generatedChartFile !== null);
+  const bytes = await page.evaluate(async () => [...new Uint8Array(await window.generatedChartFile.arrayBuffer())]);
+  return Buffer.from(bytes);
+}
+
+async function checkLegend(page) {
+  const legend = page.locator("#styled .chart-legend");
+  const toggle = page.locator('[name="legend"]');
+  const position = page.locator('[name="legendPosition"]');
+  await toggle.uncheck();
+  await rendered(page);
+  assert.equal(await legend.isVisible(), false);
+  const offSvg = (await generatedFile(page, "#svg")).toString();
+  assert.doesNotMatch(offSvg, /data-legend-label/);
+  const offPng = await generatedFile(page, "#png");
+  const offSettings = await generatedFile(page, "#save");
+  await toggle.check();
+  await position.selectOption("top");
+  await rendered(page);
+  assert.equal(await legend.isVisible(), true);
+  assert.equal(await legend.evaluate((node) => node.nextElementSibling.className), "chart-scroll");
+  const onSvg = (await generatedFile(page, "#svg")).toString();
+  const svgPlacement = await page.evaluate((source) => {
+    const graphic = new DOMParser().parseFromString(source, "image/svg+xml").documentElement;
+    const swatch = graphic.querySelector("[data-legend-swatch]");
+    return {
+      legend: Number(graphic.querySelector("[data-legend-label]").getAttribute("y")),
+      plot: Number(graphic.querySelector("svg").getAttribute("y")),
+      x: Number(swatch.getAttribute("x")) + 5,
+      y: Number(swatch.getAttribute("y")) + 5,
+    };
+  }, onSvg);
+  assert.ok(svgPlacement.legend < svgPlacement.plot);
+  const onPng = await generatedFile(page, "#png");
+  const largePng = await generatedFile(page, "#png2");
+  const pixels = await page.evaluate(async ({ source, x, y }) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${source}`;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    [canvas.width, canvas.height] = [image.width, image.height];
+    const context = canvas.getContext("2d");
+    context.drawImage(image, 0, 0);
+    return [[x, y], [1, 1]].map(([a, b]) => [...context.getImageData(a, b, 1, 1).data]);
+  }, {source:onPng.toString("base64"), x:svgPlacement.x, y:svgPlacement.y});
+  assert.notDeepEqual(pixels[0], pixels[1]);
+  assert.equal(onPng.readUInt32BE(20) - offPng.readUInt32BE(20), 36);
+  assert.equal(largePng.readUInt32BE(16), onPng.readUInt32BE(16) * 2);
+  assert.equal(largePng.readUInt32BE(20), onPng.readUInt32BE(20) * 2);
+  for (const [scenario, count, label] of [["rename", 2, "第1系列（改名）"], ["add", 3, "第3系列（追加）"], ["remove", 1, "展示室"]]) {
+    await page.locator("#series-case").selectOption(scenario);
+    await rendered(page);
+    assert.equal(await legend.locator("li").count(), count);
+    assert.ok((await generatedFile(page, "#svg")).toString().includes(label));
+  }
+  await page.locator("#series-case").selectOption("standard");
+  await page.locator("#load").setInputFiles({name:"legend-off.json", mimeType:"application/json", buffer:offSettings});
+  await page.locator("#status").getByText("設定を読み込みました。").waitFor();
+  await rendered(page);
+  assert.equal(await legend.isVisible(), false);
+  assert.equal(await position.inputValue(), "bottom");
+}
+
 async function grab(page,id) {
   const [file] = await Promise.all([page.waitForEvent("download"),page.locator(id).click()]);
   const path = await file.path();
@@ -25,7 +115,7 @@ for (const [name,engine] of Object.entries({chromium,webkit})) {
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message));
       await page.goto(url.href);
-      await page.locator("#styled svg").waitFor();
+      await page.locator("#styled .chart-scroll > svg").waitFor();
       for (const dataset of ["visitors","energy"]) {
         await page.locator("#dataset").selectOption(dataset);
         for (const type of ["bar","line","pie","combo"]) {
@@ -35,7 +125,7 @@ for (const [name,engine] of Object.entries({chromium,webkit})) {
             await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
             assert.match(await page.locator("#metrics").innerText(), /データ座標\s*一致/);
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-            assert.equal(await page.locator("#styled svg").evaluate((svg) => new Set([...svg.querySelectorAll("[id]")].map((node) => node.id)).size), await page.locator("#styled svg [id]").count());
+            assert.equal(await page.locator("#styled .chart-scroll > svg").evaluate((svg) => new Set([...svg.querySelectorAll("[id]")].map((node) => node.id)).size), await page.locator("#styled .chart-scroll > svg [id]").count());
             comparisons++;
             if (output && width === 1440 && dataset === "visitors" && type === "combo" && name === "chromium") {
               await page.locator(".comparison").screenshot({path:join(output,`design-${theme}-compare.png`)});
@@ -43,6 +133,15 @@ for (const [name,engine] of Object.entries({chromium,webkit})) {
           }
         }
       }
+      for (const extra of ["education", "mobile", "print"]) {
+        await page.locator("#preset").selectOption(extra);
+        await rendered(page);
+        assert.match(await page.locator("#metrics").innerText(), /データ座標\s*一致/);
+      }
+      await page.emulateMedia({media:"print"});
+      assert.equal(await page.locator("form").isVisible(), false);
+      assert.equal(await page.locator("#styled .chart-scroll > svg").isVisible(), true);
+      await page.emulateMedia({media:"screen"});
       await page.locator("#dataset").selectOption("visitors");
       await page.locator("#type").selectOption("bar");
       await page.locator("#preset").selectOption("web");
@@ -63,16 +162,33 @@ for (const [name,engine] of Object.entries({chromium,webkit})) {
       assert.equal(await page.locator('#settings input[name="note"]').inputValue(),"固定注釈");
       assert.equal(await page.locator("#styled .reveal").evaluate((node) => getComputedStyle(node).animationName),"none");
       await page.locator("#preset").selectOption("web");
+      await rendered(page);
+      await checkLegend(page);
+      await page.locator("#preset").selectOption("web");
+      await rendered(page);
+      await page.locator("summary").first().click();
+      const firstValue = page.locator("#table button").first();
+      await firstValue.focus();
+      await firstValue.press("Enter");
+      assert.equal(await firstValue.getAttribute("aria-pressed"), "true");
+      assert.equal(await page.locator(".chart-mark-selected").count(), 2);
+      await page.locator("summary").first().click();
       await page.locator("h1").scrollIntoViewIfNeeded();
       await page.evaluate(() => scrollTo(0,0));
       if (output) await page.screenshot({path:join(output,`design-${name}-${width}.png`),fullPage:true});
       await page.goto(new URL("types.html",url).href);
-      for (const type of ["scatter","area","donut"]) {
+      for (const type of ["scatter","area","donut","horizontal","stacked","percent"]) {
         await page.locator("#kind").selectOption(type);
         assert.equal(await page.locator("#data-table tbody tr").count(),5);
-        assert.ok(await page.locator("#preview svg").isVisible());
-        const selectors = {scatter:"circle",area:"polygon",donut:"path.chart-slice"};
+        assert.ok(await page.locator("#preview .chart-scroll > svg").isVisible());
+        const selectors = {scatter:"circle",area:"polygon",donut:"path.chart-slice",horizontal:"rect.chart-bar",stacked:"rect.chart-bar",percent:"rect.chart-bar"};
         assert.ok(await page.locator(`#preview ${selectors[type]}`).count() >= 2);
+        if (type === "percent") {
+          for (const row of await page.locator("#data-table tbody tr").all()) {
+            const values = (await row.locator("td").allTextContents()).slice(-2).map(Number);
+            assert.ok(Math.abs(values[0] + values[1] - 100) <= 0.11);
+          }
+        }
       }
       await page.goto(new URL("embed.html",url).href);
       const oldRight = await page.locator("#right").innerText();
@@ -106,7 +222,7 @@ for (const [name,engine] of Object.entries({chromium,webkit})) {
       await bench.screenshot({path:join(output,`performance-${name}.png`),fullPage:true});
     }
     console.log(JSON.stringify({engine:name,version:browser.version(),comparisons,
-      exportsRoundTrip:true,types:3,embedIsolation:true,
+      exportsRoundTrip:true,legendVisual:true,keyboardDatumSelection:true,types:6,embedIsolation:true,
       benchmarks:packet.records.map(({backend,count,status,summary,message}) => ({backend,count,status,summary,message}))}));
   } finally { await browser.close(); }
 }

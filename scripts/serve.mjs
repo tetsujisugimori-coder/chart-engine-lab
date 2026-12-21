@@ -9,8 +9,8 @@ const types = { html: "text/html", mjs: "text/javascript", js: "text/javascript"
 export function createChartServer() {
   return createServer(async (request, response) => {
     const pathname = request.url?.split("?")[0] ?? "";
-    const path = pathname === "/" ? "index.html" : pathname.slice(1);
-    const allowed = /^(?:index\.html|(?:demo|src|research)\/(?:[\w-]+\/)*[\w-]+\.(?:html|mjs|js|css))$/;
+    const path = pathname === "/" ? "index.html" : pathname === "/studio/" ? "studio/index.html" : pathname.slice(1);
+    const allowed = /^(?:index\.html|(?:demo|src|research|studio)\/(?:[\w-]+\/)*[\w-]+\.(?:html|mjs|js|css))$/;
     if (request.method !== "GET" || !allowed.test(path)) {
       response.writeHead(404).end();
       return;

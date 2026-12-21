@@ -1,0 +1,2040 @@
+{
+  "formatVersion": 1,
+  "sourceRepository": "https://github.com/tetsujisugimori-coder/memo",
+  "destinationRepository": "https://github.com/tetsujisugimori-coder/chart-engine-lab",
+  "revisions": {
+    "product": {
+      "head": "4237b93735acb62e7e95934348119612c5188bce",
+      "tree": "c37ae017751e7d4300063402a91a7b3b37c30784"
+    },
+    "old-failure": {
+      "head": "87a5ac2f2dbbb940e8f4b4dd6269e5c349e75fc1",
+      "tree": "b28b20bfe6a5b21da39b2c010e0ea4be42437932"
+    },
+    "research": {
+      "head": "96f2870d48865dd027e48b038dd2a6129e51209f",
+      "tree": "f4d88c03b294bde96a31581abbf624b0e720585f"
+    }
+  },
+  "blobNotation": "sourceBlobsのキーはrevisionsを参照。nullは固定treeに該当パスなし。非公開対象の詳細は収録しない",
+  "categories": {
+    "1": "無改変で再利用可能",
+    "2": "局所修正で再利用可能",
+    "3": "抽出・分離が必要",
+    "4": "Memo-Nexus側に残す",
+    "5": "研究用資産として管理",
+    "6": "公開不可・本人限定保全",
+    "7": "判断保留"
+  },
+  "protectedClasses": [
+    {
+      "category": 6,
+      "scope": "本人限定の原証拠、取得経路、非公開ID、秘密・個人データ、権限・承認関連情報",
+      "destinationPaths": [],
+      "publication": "公開不可",
+      "verification": "旧原物の状態を維持。今回の再取得対象外"
+    }
+  ],
+  "entries": [
+    {
+      "sourcePath": ".github/workflows/chart-timeout-v1.yml",
+      "sourceBlobs": {
+        "product": null,
+        "old-failure": null,
+        "research": "9928a7b1755080f895b1fffdb4e235b9a83aa8cb"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "PR #458の固定研究資料として原版に保持",
+      "dependencies": [
+        "旧固定試行の実行・承認契約",
+        "Node",
+        "CI",
+        "証拠"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧固定4枠"
+      ],
+      "verification": "NOT_TESTED。旧承認・状態維持"
+    },
+    {
+      "sourcePath": ".github/workflows/ci.yml",
+      "sourceBlobs": {
+        "product": "4fc9aba9db5af1b0f83bffbd4293514ec30fe0a8",
+        "old-failure": "cde981b2b96a7a62317fe244b0ea32e3c80f55df",
+        "research": "cde981b2b96a7a62317fe244b0ea32e3c80f55df"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "元版の公開参照を保持。製品実装から分離",
+      "dependencies": [
+        "Playwright",
+        "計時",
+        "トレース・ログ",
+        "GitHub Actions",
+        "Node"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧Chart観測試験"
+      ],
+      "verification": "参照・依存の静的確認。旧実験NOT_TESTED"
+    },
+    {
+      "sourcePath": "app.js",
+      "sourceBlobs": {
+        "product": "0e6468aab3d2bff22ed586b0a622bb4543d8a345",
+        "old-failure": "f7a7994833c3a2e446e46cb27854c96f13f372dd",
+        "research": "95ddc87218b070c1b21d40cc12ee161082f403ba"
+      },
+      "category": 3,
+      "destinationPaths": [],
+      "changes": "描画と編集を分離対象として特定。初版の独立Renderer/Editorは配置計算を再利用し、旧DOMコードは残置",
+      "dependencies": [
+        "chart-block-utils.js",
+        "chart-png-export.js",
+        "共有editor DOM",
+        "Undo/保存",
+        "表",
+        "出典",
+        "theme",
+        "tooltip・observer"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "chart-block.e2e.js",
+        "chart-file-export.e2e.js"
+      ],
+      "verification": "製品基準のChart呼出しを静的確認。旧アプリE2E NOT_TESTED"
+    },
+    {
+      "sourcePath": "attachment-utils.js",
+      "sourceBlobs": {
+        "product": "097b2817b272d7c207e3add3d84c27a28d0eeb5b",
+        "old-failure": "097b2817b272d7c207e3add3d84c27a28d0eeb5b",
+        "research": "097b2817b272d7c207e3add3d84c27a28d0eeb5b"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "Memoアプリの機能として維持",
+      "dependencies": [
+        "保存",
+        "Markdown",
+        "表",
+        "ソース正規化"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "chart-block-utils.test.js",
+        "table-to-chart.test.js"
+      ],
+      "verification": "原版の関連単体は合計492件に含む"
+    },
+    {
+      "sourcePath": "chart-actionability-phase-diagnostic.e2e.js",
+      "sourceBlobs": {
+        "product": "42969233cda42521e5d9cf6db0a08e5664b8d769",
+        "old-failure": "42969233cda42521e5d9cf6db0a08e5664b8d769",
+        "research": "42969233cda42521e5d9cf6db0a08e5664b8d769"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "元版の公開参照を保持。製品実装から分離",
+      "dependencies": [
+        "Playwright",
+        "計時",
+        "トレース・ログ",
+        "GitHub Actions",
+        "Node"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧Chart観測試験"
+      ],
+      "verification": "参照・依存の静的確認。旧実験NOT_TESTED"
+    },
+    {
+      "sourcePath": "chart-actionability-phase-diagnostic.test.js",
+      "sourceBlobs": {
+        "product": "8b0978417fa6cd8834e2ecb48d10fc83f3fba9aa",
+        "old-failure": "8b0978417fa6cd8834e2ecb48d10fc83f3fba9aa",
+        "research": "8b0978417fa6cd8834e2ecb48d10fc83f3fba9aa"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "元版の公開参照を保持。製品実装から分離",
+      "dependencies": [
+        "Playwright",
+        "計時",
+        "トレース・ログ",
+        "GitHub Actions",
+        "Node"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧Chart観測試験"
+      ],
+      "verification": "参照・依存の静的確認。旧実験NOT_TESTED"
+    },
+    {
+      "sourcePath": "chart-actionability-phase-preload.e2e.js",
+      "sourceBlobs": {
+        "product": "6cb05164398213e36c66689e9f03b22fdd035b75",
+        "old-failure": "6cb05164398213e36c66689e9f03b22fdd035b75",
+        "research": "6cb05164398213e36c66689e9f03b22fdd035b75"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "元版の公開参照を保持。製品実装から分離",
+      "dependencies": [
+        "Playwright",
+        "計時",
+        "トレース・ログ",
+        "GitHub Actions",
+        "Node"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧Chart観測試験"
+      ],
+      "verification": "参照・依存の静的確認。旧実験NOT_TESTED"
+    },
+    {
+      "sourcePath": "chart-actionability-phase-run.e2e.js",
+      "sourceBlobs": {
+        "product": "dc8665642948b2b2746111eb35b77d4ca84a2992",
+        "old-failure": "dc8665642948b2b2746111eb35b77d4ca84a2992",
+        "research": "dc8665642948b2b2746111eb35b77d4ca84a2992"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "元版の公開参照を保持。製品実装から分離",
+      "dependencies": [
+        "Playwright",
+        "計時",
+        "トレース・ログ",
+        "GitHub Actions",
+        "Node"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧Chart観測試験"
+      ],
+      "verification": "参照・依存の静的確認。旧実験NOT_TESTED"
+    },
+    {
+      "sourcePath": "chart-actionability-phase-smoke.e2e.js",
+      "sourceBlobs": {
+        "product": "cc7c6f06e3cb28185a44b78e8015481e80003488",
+        "old-failure": "cc7c6f06e3cb28185a44b78e8015481e80003488",
+        "research": "cc7c6f06e3cb28185a44b78e8015481e80003488"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "元版の公開参照を保持。製品実装から分離",
+      "dependencies": [
+        "Playwright",
+        "計時",
+        "トレース・ログ",
+        "GitHub Actions",
+        "Node"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧Chart観測試験"
+      ],
+      "verification": "参照・依存の静的確認。旧実験NOT_TESTED"
+    },
+    {
+      "sourcePath": "chart-axis-render-wait.e2e.js",
+      "sourceBlobs": {
+        "product": "03f9fddde881775f829a761239388a68d32b36a1",
+        "old-failure": "03f9fddde881775f829a761239388a68d32b36a1",
+        "research": "03f9fddde881775f829a761239388a68d32b36a1"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "元版の公開参照を保持。製品実装から分離",
+      "dependencies": [
+        "Playwright",
+        "計時",
+        "トレース・ログ",
+        "GitHub Actions",
+        "Node"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧Chart観測試験"
+      ],
+      "verification": "参照・依存の静的確認。旧実験NOT_TESTED"
+    },
+    {
+      "sourcePath": "chart-axis-titles.e2e.js",
+      "sourceBlobs": {
+        "product": "1320b91aeeaeca3441010b6c1ef60055cee1bf69",
+        "old-failure": "1320b91aeeaeca3441010b6c1ef60055cee1bf69",
+        "research": "1320b91aeeaeca3441010b6c1ef60055cee1bf69"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "旧E2E専用。独立試験へ必要な観察項目を引き継ぐ",
+      "dependencies": [
+        "Playwright",
+        "静的HTTP",
+        "Memo HTML/JS/CSS",
+        "合成fixture"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "chart-e2e-suite.js"
+      ],
+      "verification": "静的棚卸し。旧ブラウザーE2E NOT_TESTED"
+    },
+    {
+      "sourcePath": "chart-block-utils.js",
+      "sourceBlobs": {
+        "product": "f2c7b0101eee4f75e0904eca12ab8485c8eeca87",
+        "old-failure": "f2c7b0101eee4f75e0904eca12ab8485c8eeca87",
+        "research": "f2c7b0101eee4f75e0904eca12ab8485c8eeca87"
+      },
+      "category": 3,
+      "destinationPaths": [
+        "src/core.mjs",
+        "src/memo-adapter.mjs"
+      ],
+      "changes": "UMDからESMへ。純計算とMarkdownを分離し、出典ID正規化を局所化。旧配置や保存処理の式は互換試験で照合",
+      "dependencies": [
+        "UTF-8 TextEncoder/TextDecoderはアダプターのみ",
+        "旧markdown-fence-utils.js",
+        "旧source-utils.js"
+      ],
+      "rights": "所有者の移管指示の範囲。固定blobとプロジェクトの著者履歴を照合し、調査範囲で第三者の表記や素材を検出せず。一般配布ライセンス未宣言",
+      "publication": "所有者指定のコード抽出を収録可能。正式公開は受入条件に従う",
+      "tests": [
+        "tests/legacy-core.test.cjs",
+        "scripts/compare-upstream.cjs"
+      ],
+      "verification": "原版217/217、抽出版適用217/217、独立216/216。直接比較13入力×14出力で一致"
+    },
+    {
+      "sourcePath": "chart-block-utils.test.js",
+      "sourceBlobs": {
+        "product": "8ba7da92b63a994e041cd3c60ba39d7daf10d4a8",
+        "old-failure": "8ba7da92b63a994e041cd3c60ba39d7daf10d4a8",
+        "research": "8ba7da92b63a994e041cd3c60ba39d7daf10d4a8"
+      },
+      "category": 2,
+      "destinationPaths": [
+        "tests/legacy-core.test.cjs"
+      ],
+      "changes": "読込みを独立モジュールへ変更。保存・bundle統合対照は原版で実行し、期待値を変更しない",
+      "dependencies": [
+        "node:test",
+        "node:assert",
+        "原版統合対照はattachment-utils.js・markdown-bundle-utils.js・note-flag-utils.js・local-markdown.js"
+      ],
+      "rights": "所有者の移管指示の範囲。固定blobとプロジェクトの著者履歴を照合し、調査範囲で第三者の表記や素材を検出せず。一般配布ライセンス未宣言",
+      "publication": "所有者指定のコード抽出を収録可能。正式公開は受入条件に従う",
+      "tests": [
+        "tests/legacy-core.test.cjs",
+        "scripts/compare-upstream.cjs"
+      ],
+      "verification": "原版217/217、抽出版適用217/217。独立版216/216、Memo統合1件は抽出版を適用した原版で別途検証"
+    },
+    {
+      "sourcePath": "chart-block.e2e.js",
+      "sourceBlobs": {
+        "product": "ceaadb199bd49a1cb5b73a40e82ef05713809cb0",
+        "old-failure": "ceaadb199bd49a1cb5b73a40e82ef05713809cb0",
+        "research": "ceaadb199bd49a1cb5b73a40e82ef05713809cb0"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "旧E2E専用。独立試験へ必要な観察項目を引き継ぐ",
+      "dependencies": [
+        "Playwright",
+        "静的HTTP",
+        "Memo HTML/JS/CSS",
+        "合成fixture"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "chart-e2e-suite.js"
+      ],
+      "verification": "静的棚卸し。旧ブラウザーE2E NOT_TESTED"
+    },
+    {
+      "sourcePath": "chart-card-click-trace.e2e.js",
+      "sourceBlobs": {
+        "product": "c5a783f27abd8746141d654f222c68ba1746ae31",
+        "old-failure": "c5a783f27abd8746141d654f222c68ba1746ae31",
+        "research": "c5a783f27abd8746141d654f222c68ba1746ae31"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "元版の公開参照を保持。製品実装から分離",
+      "dependencies": [
+        "Playwright",
+        "計時",
+        "トレース・ログ",
+        "GitHub Actions",
+        "Node"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧Chart観測試験"
+      ],
+      "verification": "参照・依存の静的確認。旧実験NOT_TESTED"
+    },
+    {
+      "sourcePath": "chart-card-frame-observation.e2e.js",
+      "sourceBlobs": {
+        "product": "b8eec373d81ed0a31be421ffa40d050d8f24a5f4",
+        "old-failure": "b8eec373d81ed0a31be421ffa40d050d8f24a5f4",
+        "research": "b8eec373d81ed0a31be421ffa40d050d8f24a5f4"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "元版の公開参照を保持。製品実装から分離",
+      "dependencies": [
+        "Playwright",
+        "計時",
+        "トレース・ログ",
+        "GitHub Actions",
+        "Node"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧Chart観測試験"
+      ],
+      "verification": "参照・依存の静的確認。旧実験NOT_TESTED"
+    },
+    {
+      "sourcePath": "chart-card-frame-observation.test.js",
+      "sourceBlobs": {
+        "product": "3296acedcbfd69dff259ae76d52ddb63cd5585ef",
+        "old-failure": "3296acedcbfd69dff259ae76d52ddb63cd5585ef",
+        "research": "3296acedcbfd69dff259ae76d52ddb63cd5585ef"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "元版の公開参照を保持。製品実装から分離",
+      "dependencies": [
+        "Playwright",
+        "計時",
+        "トレース・ログ",
+        "GitHub Actions",
+        "Node"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧Chart観測試験"
+      ],
+      "verification": "参照・依存の静的確認。旧実験NOT_TESTED"
+    },
+    {
+      "sourcePath": "chart-card-open-observation.e2e.js",
+      "sourceBlobs": {
+        "product": "ba15b115f294851523cbf469c103bf6e52ad33c3",
+        "old-failure": "ba15b115f294851523cbf469c103bf6e52ad33c3",
+        "research": "ba15b115f294851523cbf469c103bf6e52ad33c3"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "元版の公開参照を保持。製品実装から分離",
+      "dependencies": [
+        "Playwright",
+        "計時",
+        "トレース・ログ",
+        "GitHub Actions",
+        "Node"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧Chart観測試験"
+      ],
+      "verification": "参照・依存の静的確認。旧実験NOT_TESTED"
+    },
+    {
+      "sourcePath": "chart-combo-dual-axis.e2e.js",
+      "sourceBlobs": {
+        "product": "7ca3beeed9b33c29200f9bb0b6ec9b5019e640b3",
+        "old-failure": "7ca3beeed9b33c29200f9bb0b6ec9b5019e640b3",
+        "research": "7ca3beeed9b33c29200f9bb0b6ec9b5019e640b3"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "旧E2E専用。独立試験へ必要な観察項目を引き継ぐ",
+      "dependencies": [
+        "Playwright",
+        "静的HTTP",
+        "Memo HTML/JS/CSS",
+        "合成fixture"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "chart-e2e-suite.js"
+      ],
+      "verification": "静的棚卸し。旧ブラウザーE2E NOT_TESTED"
+    },
+    {
+      "sourcePath": "chart-data-table.e2e.js",
+      "sourceBlobs": {
+        "product": "2c0feb011d250f61095092f0d5467842794ec601",
+        "old-failure": "2c0feb011d250f61095092f0d5467842794ec601",
+        "research": "2c0feb011d250f61095092f0d5467842794ec601"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "旧E2E専用。独立試験へ必要な観察項目を引き継ぐ",
+      "dependencies": [
+        "Playwright",
+        "静的HTTP",
+        "Memo HTML/JS/CSS",
+        "合成fixture"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "chart-e2e-suite.js"
+      ],
+      "verification": "静的棚卸し。旧ブラウザーE2E NOT_TESTED"
+    },
+    {
+      "sourcePath": "chart-data-table.test.js",
+      "sourceBlobs": {
+        "product": "78956cf5427b50607a31afd2d2af3af6a92c0e60",
+        "old-failure": "78956cf5427b50607a31afd2d2af3af6a92c0e60",
+        "research": "78956cf5427b50607a31afd2d2af3af6a92c0e60"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "旧契約の試験として保持",
+      "dependencies": [
+        "Node.js",
+        "DOM/ファイル/Clipboardスタブ",
+        "旧アプリのscript/style実体"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "原版の同ファイル"
+      ],
+      "verification": "Chart関連単体7ファイル合計492/492 PASS"
+    },
+    {
+      "sourcePath": "chart-e2e-suite.js",
+      "sourceBlobs": {
+        "product": "b779872646745bc636d67f0973ec24c3458bad69",
+        "old-failure": "b779872646745bc636d67f0973ec24c3458bad69",
+        "research": "b779872646745bc636d67f0973ec24c3458bad69"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "旧E2E専用。独立試験へ必要な観察項目を引き継ぐ",
+      "dependencies": [
+        "Playwright",
+        "静的HTTP",
+        "Memo HTML/JS/CSS",
+        "合成fixture"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "chart-e2e-suite.js"
+      ],
+      "verification": "静的棚卸し。旧ブラウザーE2E NOT_TESTED"
+    },
+    {
+      "sourcePath": "chart-file-export.e2e.js",
+      "sourceBlobs": {
+        "product": "91a2bcdcf7cb29fb22ad008b80a733c3a6402d2b",
+        "old-failure": "91a2bcdcf7cb29fb22ad008b80a733c3a6402d2b",
+        "research": "91a2bcdcf7cb29fb22ad008b80a733c3a6402d2b"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "旧E2E専用。独立試験へ必要な観察項目を引き継ぐ",
+      "dependencies": [
+        "Playwright",
+        "静的HTTP",
+        "Memo HTML/JS/CSS",
+        "合成fixture"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "chart-e2e-suite.js"
+      ],
+      "verification": "静的棚卸し。旧ブラウザーE2E NOT_TESTED"
+    },
+    {
+      "sourcePath": "chart-png-clipboard.e2e.js",
+      "sourceBlobs": {
+        "product": "b77af7dd7ae8f0f22cb1c0a9b1aec170c8001d4f",
+        "old-failure": "b77af7dd7ae8f0f22cb1c0a9b1aec170c8001d4f",
+        "research": "b77af7dd7ae8f0f22cb1c0a9b1aec170c8001d4f"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "旧E2E専用。独立試験へ必要な観察項目を引き継ぐ",
+      "dependencies": [
+        "Playwright",
+        "静的HTTP",
+        "Memo HTML/JS/CSS",
+        "合成fixture"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "chart-e2e-suite.js"
+      ],
+      "verification": "静的棚卸し。旧ブラウザーE2E NOT_TESTED"
+    },
+    {
+      "sourcePath": "chart-png-clipboard.test.js",
+      "sourceBlobs": {
+        "product": "8e18fb12d7f3567e857e749eb25de046cdf864e5",
+        "old-failure": "8e18fb12d7f3567e857e749eb25de046cdf864e5",
+        "research": "8e18fb12d7f3567e857e749eb25de046cdf864e5"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "旧契約の試験として保持",
+      "dependencies": [
+        "Node.js",
+        "DOM/ファイル/Clipboardスタブ",
+        "旧アプリのscript/style実体"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "原版の同ファイル"
+      ],
+      "verification": "Chart関連単体7ファイル合計492/492 PASS"
+    },
+    {
+      "sourcePath": "chart-png-export.e2e.js",
+      "sourceBlobs": {
+        "product": "44e62611ace56f9b0b39e2d4db282999f1dd41bc",
+        "old-failure": "44e62611ace56f9b0b39e2d4db282999f1dd41bc",
+        "research": "44e62611ace56f9b0b39e2d4db282999f1dd41bc"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "旧E2E専用。独立試験へ必要な観察項目を引き継ぐ",
+      "dependencies": [
+        "Playwright",
+        "静的HTTP",
+        "Memo HTML/JS/CSS",
+        "合成fixture"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "chart-e2e-suite.js"
+      ],
+      "verification": "静的棚卸し。旧ブラウザーE2E NOT_TESTED"
+    },
+    {
+      "sourcePath": "chart-png-export.js",
+      "sourceBlobs": {
+        "product": "c297aef402b0bd19270f765f711cd1bb850adedf",
+        "old-failure": "c297aef402b0bd19270f765f711cd1bb850adedf",
+        "research": "c297aef402b0bd19270f765f711cd1bb850adedf"
+      },
+      "category": 2,
+      "destinationPaths": [],
+      "changes": "独立ブラウザーIOの候補。初版への採用は見送り",
+      "dependencies": [
+        "DOM/SVG",
+        "Canvas",
+        "Image",
+        "XMLSerializer",
+        "Blob",
+        "object URL",
+        "Clipboard",
+        "CSS・フォント"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "参照。転写なし",
+      "tests": [
+        "chart-png-export.test.js",
+        "chart-png-export.e2e.js",
+        "chart-png-clipboard.e2e.js",
+        "chart-svg-export.e2e.js"
+      ],
+      "verification": "原版の関連単体は合計492件に含む。移管先の画像IO検証はNOT_TESTED"
+    },
+    {
+      "sourcePath": "chart-png-export.test.js",
+      "sourceBlobs": {
+        "product": "bef7fda7e288c5ce5811cd8475210900ffa86c6d",
+        "old-failure": "bef7fda7e288c5ce5811cd8475210900ffa86c6d",
+        "research": "bef7fda7e288c5ce5811cd8475210900ffa86c6d"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "旧契約の試験として保持",
+      "dependencies": [
+        "Node.js",
+        "DOM/ファイル/Clipboardスタブ",
+        "旧アプリのscript/style実体"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "原版の同ファイル"
+      ],
+      "verification": "Chart関連単体7ファイル合計492/492 PASS"
+    },
+    {
+      "sourcePath": "chart-stable-delay-diagnostic.e2e.js",
+      "sourceBlobs": {
+        "product": "3418cb80ad49b6a79ec1cd35a88b59041253208b",
+        "old-failure": "3418cb80ad49b6a79ec1cd35a88b59041253208b",
+        "research": "3418cb80ad49b6a79ec1cd35a88b59041253208b"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "元版の公開参照を保持。製品実装から分離",
+      "dependencies": [
+        "Playwright",
+        "計時",
+        "トレース・ログ",
+        "GitHub Actions",
+        "Node"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧Chart観測試験"
+      ],
+      "verification": "参照・依存の静的確認。旧実験NOT_TESTED"
+    },
+    {
+      "sourcePath": "chart-stable-delay-diagnostic.test.js",
+      "sourceBlobs": {
+        "product": "db4ca6338b7a6920740fa555a46e11e140fc7e65",
+        "old-failure": "db4ca6338b7a6920740fa555a46e11e140fc7e65",
+        "research": "db4ca6338b7a6920740fa555a46e11e140fc7e65"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "元版の公開参照を保持。製品実装から分離",
+      "dependencies": [
+        "Playwright",
+        "計時",
+        "トレース・ログ",
+        "GitHub Actions",
+        "Node"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧Chart観測試験"
+      ],
+      "verification": "参照・依存の静的確認。旧実験NOT_TESTED"
+    },
+    {
+      "sourcePath": "chart-svg-export.e2e.js",
+      "sourceBlobs": {
+        "product": "c62b4204868e9b1daf6a7eadee576ce81f9842cb",
+        "old-failure": "c62b4204868e9b1daf6a7eadee576ce81f9842cb",
+        "research": "c62b4204868e9b1daf6a7eadee576ce81f9842cb"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "旧E2E専用。独立試験へ必要な観察項目を引き継ぐ",
+      "dependencies": [
+        "Playwright",
+        "静的HTTP",
+        "Memo HTML/JS/CSS",
+        "合成fixture"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "chart-e2e-suite.js"
+      ],
+      "verification": "静的棚卸し。旧ブラウザーE2E NOT_TESTED"
+    },
+    {
+      "sourcePath": "chart-svg-export.test.js",
+      "sourceBlobs": {
+        "product": "abc0486a2b2f6d51d30592b04a570d923efaef41",
+        "old-failure": "abc0486a2b2f6d51d30592b04a570d923efaef41",
+        "research": "abc0486a2b2f6d51d30592b04a570d923efaef41"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "旧契約の試験として保持",
+      "dependencies": [
+        "Node.js",
+        "DOM/ファイル/Clipboardスタブ",
+        "旧アプリのscript/style実体"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "原版の同ファイル"
+      ],
+      "verification": "Chart関連単体7ファイル合計492/492 PASS"
+    },
+    {
+      "sourcePath": "chart-timeout-v1-environment-evidence.test.cjs",
+      "sourceBlobs": {
+        "product": null,
+        "old-failure": null,
+        "research": "1953f34ebf770847b3c6ed8cf731376871c60498"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "PR #458の固定研究資料として原版に保持",
+      "dependencies": [
+        "旧固定試行の実行・承認契約",
+        "Node",
+        "CI",
+        "証拠"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧固定4枠"
+      ],
+      "verification": "NOT_TESTED。旧承認・状態維持"
+    },
+    {
+      "sourcePath": "chart-timeout-v1-preflight.test.cjs",
+      "sourceBlobs": {
+        "product": null,
+        "old-failure": null,
+        "research": "30c7bc860d5df0ac6810260657ba9b5e62ba687c"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "PR #458の固定研究資料として原版に保持",
+      "dependencies": [
+        "旧固定試行の実行・承認契約",
+        "Node",
+        "CI",
+        "証拠"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧固定4枠"
+      ],
+      "verification": "NOT_TESTED。旧承認・状態維持"
+    },
+    {
+      "sourcePath": "chart-timeout-v1.test.cjs",
+      "sourceBlobs": {
+        "product": null,
+        "old-failure": null,
+        "research": "8c9c3490d3ea4b63c8323f59f9a54f1b8cdde330"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "PR #458の固定研究資料として原版に保持",
+      "dependencies": [
+        "旧固定試行の実行・承認契約",
+        "Node",
+        "CI",
+        "証拠"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧固定4枠"
+      ],
+      "verification": "NOT_TESTED。旧承認・状態維持"
+    },
+    {
+      "sourcePath": "chart-tooltip-click-diagnostic.e2e.js",
+      "sourceBlobs": {
+        "product": "46bcfd9e2e5cf87625adc19dab93ce0762ae714b",
+        "old-failure": "46bcfd9e2e5cf87625adc19dab93ce0762ae714b",
+        "research": "46bcfd9e2e5cf87625adc19dab93ce0762ae714b"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "元版の公開参照を保持。製品実装から分離",
+      "dependencies": [
+        "Playwright",
+        "計時",
+        "トレース・ログ",
+        "GitHub Actions",
+        "Node"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧Chart観測試験"
+      ],
+      "verification": "参照・依存の静的確認。旧実験NOT_TESTED"
+    },
+    {
+      "sourcePath": "chart-tooltip-click-diagnostic.test.js",
+      "sourceBlobs": {
+        "product": "c3333ba0114a873f2c3680cd12395bd9eb9827e7",
+        "old-failure": "c3333ba0114a873f2c3680cd12395bd9eb9827e7",
+        "research": "c3333ba0114a873f2c3680cd12395bd9eb9827e7"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "元版の公開参照を保持。製品実装から分離",
+      "dependencies": [
+        "Playwright",
+        "計時",
+        "トレース・ログ",
+        "GitHub Actions",
+        "Node"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧Chart観測試験"
+      ],
+      "verification": "参照・依存の静的確認。旧実験NOT_TESTED"
+    },
+    {
+      "sourcePath": "chart-tooltips.e2e.js",
+      "sourceBlobs": {
+        "product": "e92abce7eb407d2bff3a6ec956df743150c53339",
+        "old-failure": "e92abce7eb407d2bff3a6ec956df743150c53339",
+        "research": "e92abce7eb407d2bff3a6ec956df743150c53339"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "旧E2E専用。独立試験へ必要な観察項目を引き継ぐ",
+      "dependencies": [
+        "Playwright",
+        "静的HTTP",
+        "Memo HTML/JS/CSS",
+        "合成fixture"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "chart-e2e-suite.js"
+      ],
+      "verification": "静的棚卸し。旧ブラウザーE2E NOT_TESTED"
+    },
+    {
+      "sourcePath": "chart-tsv-copy.e2e.js",
+      "sourceBlobs": {
+        "product": "3bb1f0314d5f8e4596a3a343885a6d91d0d1f318",
+        "old-failure": "3bb1f0314d5f8e4596a3a343885a6d91d0d1f318",
+        "research": "3bb1f0314d5f8e4596a3a343885a6d91d0d1f318"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "旧E2E専用。独立試験へ必要な観察項目を引き継ぐ",
+      "dependencies": [
+        "Playwright",
+        "静的HTTP",
+        "Memo HTML/JS/CSS",
+        "合成fixture"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "chart-e2e-suite.js"
+      ],
+      "verification": "静的棚卸し。旧ブラウザーE2E NOT_TESTED"
+    },
+    {
+      "sourcePath": "chart-tsv-copy.test.js",
+      "sourceBlobs": {
+        "product": "8cc21d11c8450cd9fa4b54e432d4c65c7e95a885",
+        "old-failure": "8cc21d11c8450cd9fa4b54e432d4c65c7e95a885",
+        "research": "8cc21d11c8450cd9fa4b54e432d4c65c7e95a885"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "旧契約の試験として保持",
+      "dependencies": [
+        "Node.js",
+        "DOM/ファイル/Clipboardスタブ",
+        "旧アプリのscript/style実体"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "原版の同ファイル"
+      ],
+      "verification": "Chart関連単体7ファイル合計492/492 PASS"
+    },
+    {
+      "sourcePath": "chart-tsv-import.e2e.js",
+      "sourceBlobs": {
+        "product": "b8b6c7a6c9aa7cc5d1c31c1fb2f37021436e71a4",
+        "old-failure": "b8b6c7a6c9aa7cc5d1c31c1fb2f37021436e71a4",
+        "research": "b8b6c7a6c9aa7cc5d1c31c1fb2f37021436e71a4"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "旧E2E専用。独立試験へ必要な観察項目を引き継ぐ",
+      "dependencies": [
+        "Playwright",
+        "静的HTTP",
+        "Memo HTML/JS/CSS",
+        "合成fixture"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "chart-e2e-suite.js"
+      ],
+      "verification": "静的棚卸し。旧ブラウザーE2E NOT_TESTED"
+    },
+    {
+      "sourcePath": "docs/chart-axis-render-wait.md",
+      "sourceBlobs": {
+        "product": "47df445c116343dc97658dd73e8e6985807cd2fe",
+        "old-failure": "47df445c116343dc97658dd73e8e6985807cd2fe",
+        "research": "47df445c116343dc97658dd73e8e6985807cd2fe"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "元版の公開参照を保持。製品実装から分離",
+      "dependencies": [
+        "Playwright",
+        "計時",
+        "トレース・ログ",
+        "GitHub Actions",
+        "Node"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧Chart観測試験"
+      ],
+      "verification": "参照・依存の静的確認。旧実験NOT_TESTED"
+    },
+    {
+      "sourcePath": "docs/chart-c10-webkit-render-scheduling-investigation.md",
+      "sourceBlobs": {
+        "product": "8cb98d9b362962df9258f0c173a64ccec3246285",
+        "old-failure": "8cb98d9b362962df9258f0c173a64ccec3246285",
+        "research": "8cb98d9b362962df9258f0c173a64ccec3246285"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "元版の公開参照を保持。製品実装から分離",
+      "dependencies": [
+        "Playwright",
+        "計時",
+        "トレース・ログ",
+        "GitHub Actions",
+        "Node"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧Chart観測試験"
+      ],
+      "verification": "参照・依存の静的確認。旧実験NOT_TESTED"
+    },
+    {
+      "sourcePath": "docs/chart-timeout-v1/ENVIRONMENT-EVIDENCE.md",
+      "sourceBlobs": {
+        "product": null,
+        "old-failure": null,
+        "research": "c0adbaf7b8d48973709ff29d1617cbdaa1bb02e5"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "PR #458の固定研究資料として原版に保持",
+      "dependencies": [
+        "旧固定試行の実行・承認契約",
+        "Node",
+        "CI",
+        "証拠"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧固定4枠"
+      ],
+      "verification": "NOT_TESTED。旧承認・状態維持"
+    },
+    {
+      "sourcePath": "docs/chart-timeout-v1/P2-IDENTITY-REVIEW.md",
+      "sourceBlobs": {
+        "product": null,
+        "old-failure": null,
+        "research": "dd1f7055b44a776d60d136e108f66f58bb9f61b7"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "PR #458の固定研究資料として原版に保持",
+      "dependencies": [
+        "旧固定試行の実行・承認契約",
+        "Node",
+        "CI",
+        "証拠"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧固定4枠"
+      ],
+      "verification": "NOT_TESTED。旧承認・状態維持"
+    },
+    {
+      "sourcePath": "docs/chart-timeout-v1/PLAN.md",
+      "sourceBlobs": {
+        "product": null,
+        "old-failure": null,
+        "research": "b4c391a1cfb4379b264454e5ebdb6df56db5dbc3"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "PR #458の固定研究資料として原版に保持",
+      "dependencies": [
+        "旧固定試行の実行・承認契約",
+        "Node",
+        "CI",
+        "証拠"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧固定4枠"
+      ],
+      "verification": "NOT_TESTED。旧承認・状態維持"
+    },
+    {
+      "sourcePath": "docs/chart-timeout-v1/PREFLIGHT-RESULTS.md",
+      "sourceBlobs": {
+        "product": null,
+        "old-failure": null,
+        "research": "355ba6a5e11bfd4800599bb4d42498ac0bdbd992"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "PR #458の固定研究資料として原版に保持",
+      "dependencies": [
+        "旧固定試行の実行・承認契約",
+        "Node",
+        "CI",
+        "証拠"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧固定4枠"
+      ],
+      "verification": "NOT_TESTED。旧承認・状態維持"
+    },
+    {
+      "sourcePath": "docs/chart-timeout-v1/PREFLIGHT.md",
+      "sourceBlobs": {
+        "product": null,
+        "old-failure": null,
+        "research": "096cfaee30797d35eb593564d3d94baf7447e47d"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "PR #458の固定研究資料として原版に保持",
+      "dependencies": [
+        "旧固定試行の実行・承認契約",
+        "Node",
+        "CI",
+        "証拠"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧固定4枠"
+      ],
+      "verification": "NOT_TESTED。旧承認・状態維持"
+    },
+    {
+      "sourcePath": "docs/chart-timeout-v1/RESULTS.md",
+      "sourceBlobs": {
+        "product": null,
+        "old-failure": null,
+        "research": "eb7a8e1880038c138cbc43b4c90353a4b11b1881"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "PR #458の固定研究資料として原版に保持",
+      "dependencies": [
+        "旧固定試行の実行・承認契約",
+        "Node",
+        "CI",
+        "証拠"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧固定4枠"
+      ],
+      "verification": "NOT_TESTED。旧承認・状態維持"
+    },
+    {
+      "sourcePath": "docs/chart-timeout-v1/environment-artifact-index.json",
+      "sourceBlobs": {
+        "product": null,
+        "old-failure": null,
+        "research": "3db5a2d88ef33d92596027ee694b3e63a0f1fb0a"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "PR #458の固定研究資料として原版に保持",
+      "dependencies": [
+        "旧固定試行の実行・承認契約",
+        "Node",
+        "CI",
+        "証拠"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧固定4枠"
+      ],
+      "verification": "NOT_TESTED。旧承認・状態維持"
+    },
+    {
+      "sourcePath": "docs/chart-timeout-v1/original-analysis.json",
+      "sourceBlobs": {
+        "product": null,
+        "old-failure": null,
+        "research": "9ee9c23cd22416ceff52791842ea68ac38437b3a"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "PR #458の固定研究資料として原版に保持",
+      "dependencies": [
+        "旧固定試行の実行・承認契約",
+        "Node",
+        "CI",
+        "証拠"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧固定4枠"
+      ],
+      "verification": "NOT_TESTED。旧承認・状態維持"
+    },
+    {
+      "sourcePath": "docs/report-preview-v1/fixtures/chart-block-utils-main.cjs",
+      "sourceBlobs": {
+        "product": "9fb291151d50349a0a3c59a1f6ed8c6666abdbab",
+        "old-failure": "9fb291151d50349a0a3c59a1f6ed8c6666abdbab",
+        "research": "9fb291151d50349a0a3c59a1f6ed8c6666abdbab"
+      },
+      "category": 7,
+      "destinationPaths": [],
+      "changes": "公開Gitにある画像・別機能fixture。内容確認・採用判断が必要",
+      "dependencies": [
+        "旧試験・レポート"
+      ],
+      "rights": "転写対象外。対象ごとの素材権利未確認",
+      "publication": "今便の転載対象外",
+      "tests": [
+        "旧試験"
+      ],
+      "verification": "今便未移管"
+    },
+    {
+      "sourcePath": "e2e-artifacts/chart-data-table-combo-desktop.png",
+      "sourceBlobs": {
+        "product": "7fa9dd01a6e0aca49e4d76d339e6e424b6b319a2",
+        "old-failure": "7fa9dd01a6e0aca49e4d76d339e6e424b6b319a2",
+        "research": "7fa9dd01a6e0aca49e4d76d339e6e424b6b319a2"
+      },
+      "category": 7,
+      "destinationPaths": [],
+      "changes": "公開Gitにある画像・別機能fixture。内容確認・採用判断が必要",
+      "dependencies": [
+        "旧試験・レポート"
+      ],
+      "rights": "転写対象外。対象ごとの素材権利未確認",
+      "publication": "今便の転載対象外",
+      "tests": [
+        "旧試験"
+      ],
+      "verification": "今便未移管"
+    },
+    {
+      "sourcePath": "e2e-artifacts/chart-data-table-mobile-390.png",
+      "sourceBlobs": {
+        "product": "66c4b5447f5201a185ef82847da633b5447fddb1",
+        "old-failure": "66c4b5447f5201a185ef82847da633b5447fddb1",
+        "research": "66c4b5447f5201a185ef82847da633b5447fddb1"
+      },
+      "category": 7,
+      "destinationPaths": [],
+      "changes": "公開Gitにある画像・別機能fixture。内容確認・採用判断が必要",
+      "dependencies": [
+        "旧試験・レポート"
+      ],
+      "rights": "転写対象外。対象ごとの素材権利未確認",
+      "publication": "今便の転載対象外",
+      "tests": [
+        "旧試験"
+      ],
+      "verification": "今便未移管"
+    },
+    {
+      "sourcePath": "e2e-artifacts/chart-png-example-dark-1100.png",
+      "sourceBlobs": {
+        "product": "868945f7176e07412a02d41994cc62658d1d8197",
+        "old-failure": "868945f7176e07412a02d41994cc62658d1d8197",
+        "research": "868945f7176e07412a02d41994cc62658d1d8197"
+      },
+      "category": 7,
+      "destinationPaths": [],
+      "changes": "公開Gitにある画像・別機能fixture。内容確認・採用判断が必要",
+      "dependencies": [
+        "旧試験・レポート"
+      ],
+      "rights": "転写対象外。対象ごとの素材権利未確認",
+      "publication": "今便の転載対象外",
+      "tests": [
+        "旧試験"
+      ],
+      "verification": "今便未移管"
+    },
+    {
+      "sourcePath": "e2e-artifacts/chart-png-example-dark-390.png",
+      "sourceBlobs": {
+        "product": "868945f7176e07412a02d41994cc62658d1d8197",
+        "old-failure": "868945f7176e07412a02d41994cc62658d1d8197",
+        "research": "868945f7176e07412a02d41994cc62658d1d8197"
+      },
+      "category": 7,
+      "destinationPaths": [],
+      "changes": "公開Gitにある画像・別機能fixture。内容確認・採用判断が必要",
+      "dependencies": [
+        "旧試験・レポート"
+      ],
+      "rights": "転写対象外。対象ごとの素材権利未確認",
+      "publication": "今便の転載対象外",
+      "tests": [
+        "旧試験"
+      ],
+      "verification": "今便未移管"
+    },
+    {
+      "sourcePath": "e2e-artifacts/chart-png-example-light-1100.png",
+      "sourceBlobs": {
+        "product": "6cf1f3e18e057321dca0901a940a1af64e71f22a",
+        "old-failure": "6cf1f3e18e057321dca0901a940a1af64e71f22a",
+        "research": "6cf1f3e18e057321dca0901a940a1af64e71f22a"
+      },
+      "category": 7,
+      "destinationPaths": [],
+      "changes": "公開Gitにある画像・別機能fixture。内容確認・採用判断が必要",
+      "dependencies": [
+        "旧試験・レポート"
+      ],
+      "rights": "転写対象外。対象ごとの素材権利未確認",
+      "publication": "今便の転載対象外",
+      "tests": [
+        "旧試験"
+      ],
+      "verification": "今便未移管"
+    },
+    {
+      "sourcePath": "e2e-artifacts/chart-png-example-light-390.png",
+      "sourceBlobs": {
+        "product": "6cf1f3e18e057321dca0901a940a1af64e71f22a",
+        "old-failure": "6cf1f3e18e057321dca0901a940a1af64e71f22a",
+        "research": "6cf1f3e18e057321dca0901a940a1af64e71f22a"
+      },
+      "category": 7,
+      "destinationPaths": [],
+      "changes": "公開Gitにある画像・別機能fixture。内容確認・採用判断が必要",
+      "dependencies": [
+        "旧試験・レポート"
+      ],
+      "rights": "転写対象外。対象ごとの素材権利未確認",
+      "publication": "今便の転載対象外",
+      "tests": [
+        "旧試験"
+      ],
+      "verification": "今便未移管"
+    },
+    {
+      "sourcePath": "e2e-artifacts/chart-png-example-ui-dark-1100.png",
+      "sourceBlobs": {
+        "product": "0daf7fb920d7afb19be832a935d5bf22b4e2ca26",
+        "old-failure": "0daf7fb920d7afb19be832a935d5bf22b4e2ca26",
+        "research": "0daf7fb920d7afb19be832a935d5bf22b4e2ca26"
+      },
+      "category": 7,
+      "destinationPaths": [],
+      "changes": "公開Gitにある画像・別機能fixture。内容確認・採用判断が必要",
+      "dependencies": [
+        "旧試験・レポート"
+      ],
+      "rights": "転写対象外。対象ごとの素材権利未確認",
+      "publication": "今便の転載対象外",
+      "tests": [
+        "旧試験"
+      ],
+      "verification": "今便未移管"
+    },
+    {
+      "sourcePath": "e2e-artifacts/chart-png-example-ui-dark-390.png",
+      "sourceBlobs": {
+        "product": "e34a77b6f1b275527ab21fb6df4d5316578cfff9",
+        "old-failure": "e34a77b6f1b275527ab21fb6df4d5316578cfff9",
+        "research": "e34a77b6f1b275527ab21fb6df4d5316578cfff9"
+      },
+      "category": 7,
+      "destinationPaths": [],
+      "changes": "公開Gitにある画像・別機能fixture。内容確認・採用判断が必要",
+      "dependencies": [
+        "旧試験・レポート"
+      ],
+      "rights": "転写対象外。対象ごとの素材権利未確認",
+      "publication": "今便の転載対象外",
+      "tests": [
+        "旧試験"
+      ],
+      "verification": "今便未移管"
+    },
+    {
+      "sourcePath": "e2e-artifacts/chart-png-example-ui-light-1100.png",
+      "sourceBlobs": {
+        "product": "451ceb7b6b0e789e1bffcd324ed35b94458687ab",
+        "old-failure": "451ceb7b6b0e789e1bffcd324ed35b94458687ab",
+        "research": "451ceb7b6b0e789e1bffcd324ed35b94458687ab"
+      },
+      "category": 7,
+      "destinationPaths": [],
+      "changes": "公開Gitにある画像・別機能fixture。内容確認・採用判断が必要",
+      "dependencies": [
+        "旧試験・レポート"
+      ],
+      "rights": "転写対象外。対象ごとの素材権利未確認",
+      "publication": "今便の転載対象外",
+      "tests": [
+        "旧試験"
+      ],
+      "verification": "今便未移管"
+    },
+    {
+      "sourcePath": "e2e-artifacts/chart-png-example-ui-light-390.png",
+      "sourceBlobs": {
+        "product": "a3263e82c7d0e5d7a57d8aa1bde2e0cec3c40233",
+        "old-failure": "a3263e82c7d0e5d7a57d8aa1bde2e0cec3c40233",
+        "research": "a3263e82c7d0e5d7a57d8aa1bde2e0cec3c40233"
+      },
+      "category": 7,
+      "destinationPaths": [],
+      "changes": "公開Gitにある画像・別機能fixture。内容確認・採用判断が必要",
+      "dependencies": [
+        "旧試験・レポート"
+      ],
+      "rights": "転写対象外。対象ごとの素材権利未確認",
+      "publication": "今便の転載対象外",
+      "tests": [
+        "旧試験"
+      ],
+      "verification": "今便未移管"
+    },
+    {
+      "sourcePath": "e2e-artifacts/chart-tsv-copy-1100.png",
+      "sourceBlobs": {
+        "product": "354ed6dcad10eaf18edd7c2675c3f48ea50d3a5a",
+        "old-failure": "354ed6dcad10eaf18edd7c2675c3f48ea50d3a5a",
+        "research": "354ed6dcad10eaf18edd7c2675c3f48ea50d3a5a"
+      },
+      "category": 7,
+      "destinationPaths": [],
+      "changes": "公開Gitにある画像・別機能fixture。内容確認・採用判断が必要",
+      "dependencies": [
+        "旧試験・レポート"
+      ],
+      "rights": "転写対象外。対象ごとの素材権利未確認",
+      "publication": "今便の転載対象外",
+      "tests": [
+        "旧試験"
+      ],
+      "verification": "今便未移管"
+    },
+    {
+      "sourcePath": "e2e-artifacts/chart-tsv-copy-390.png",
+      "sourceBlobs": {
+        "product": "b6c57bcc72cc38ad6e755dd023f144e037b07dae",
+        "old-failure": "b6c57bcc72cc38ad6e755dd023f144e037b07dae",
+        "research": "b6c57bcc72cc38ad6e755dd023f144e037b07dae"
+      },
+      "category": 7,
+      "destinationPaths": [],
+      "changes": "公開Gitにある画像・別機能fixture。内容確認・採用判断が必要",
+      "dependencies": [
+        "旧試験・レポート"
+      ],
+      "rights": "転写対象外。対象ごとの素材権利未確認",
+      "publication": "今便の転載対象外",
+      "tests": [
+        "旧試験"
+      ],
+      "verification": "今便未移管"
+    },
+    {
+      "sourcePath": "e2e-artifacts/table-to-chart/dark-1100-editor.png",
+      "sourceBlobs": {
+        "product": "c163ca08c1988ec11fc9ff33c219e6b9e8acd2a9",
+        "old-failure": "c163ca08c1988ec11fc9ff33c219e6b9e8acd2a9",
+        "research": "c163ca08c1988ec11fc9ff33c219e6b9e8acd2a9"
+      },
+      "category": 7,
+      "destinationPaths": [],
+      "changes": "公開Gitにある画像・別機能fixture。内容確認・採用判断が必要",
+      "dependencies": [
+        "旧試験・レポート"
+      ],
+      "rights": "転写対象外。対象ごとの素材権利未確認",
+      "publication": "今便の転載対象外",
+      "tests": [
+        "旧試験"
+      ],
+      "verification": "今便未移管"
+    },
+    {
+      "sourcePath": "e2e-artifacts/table-to-chart/dark-1100-table.png",
+      "sourceBlobs": {
+        "product": "7e67efd041709ca985cba3e5e7916c90bf06bd69",
+        "old-failure": "7e67efd041709ca985cba3e5e7916c90bf06bd69",
+        "research": "7e67efd041709ca985cba3e5e7916c90bf06bd69"
+      },
+      "category": 7,
+      "destinationPaths": [],
+      "changes": "公開Gitにある画像・別機能fixture。内容確認・採用判断が必要",
+      "dependencies": [
+        "旧試験・レポート"
+      ],
+      "rights": "転写対象外。対象ごとの素材権利未確認",
+      "publication": "今便の転載対象外",
+      "tests": [
+        "旧試験"
+      ],
+      "verification": "今便未移管"
+    },
+    {
+      "sourcePath": "e2e-artifacts/table-to-chart/dark-390-result.png",
+      "sourceBlobs": {
+        "product": "44382ea9044c6d2376439379c8e08491c5a2e8ae",
+        "old-failure": "44382ea9044c6d2376439379c8e08491c5a2e8ae",
+        "research": "44382ea9044c6d2376439379c8e08491c5a2e8ae"
+      },
+      "category": 7,
+      "destinationPaths": [],
+      "changes": "公開Gitにある画像・別機能fixture。内容確認・採用判断が必要",
+      "dependencies": [
+        "旧試験・レポート"
+      ],
+      "rights": "転写対象外。対象ごとの素材権利未確認",
+      "publication": "今便の転載対象外",
+      "tests": [
+        "旧試験"
+      ],
+      "verification": "今便未移管"
+    },
+    {
+      "sourcePath": "e2e-artifacts/table-to-chart/light-1100-result.png",
+      "sourceBlobs": {
+        "product": "e2d4ea9aea45612690e80d88394d0fc5a7859fff",
+        "old-failure": "e2d4ea9aea45612690e80d88394d0fc5a7859fff",
+        "research": "e2d4ea9aea45612690e80d88394d0fc5a7859fff"
+      },
+      "category": 7,
+      "destinationPaths": [],
+      "changes": "公開Gitにある画像・別機能fixture。内容確認・採用判断が必要",
+      "dependencies": [
+        "旧試験・レポート"
+      ],
+      "rights": "転写対象外。対象ごとの素材権利未確認",
+      "publication": "今便の転載対象外",
+      "tests": [
+        "旧試験"
+      ],
+      "verification": "今便未移管"
+    },
+    {
+      "sourcePath": "e2e-artifacts/table-to-chart/light-390-editor.png",
+      "sourceBlobs": {
+        "product": "ed7438e2fb34f27ea0b9ae8f85aab0fcf88addbb",
+        "old-failure": "ed7438e2fb34f27ea0b9ae8f85aab0fcf88addbb",
+        "research": "ed7438e2fb34f27ea0b9ae8f85aab0fcf88addbb"
+      },
+      "category": 7,
+      "destinationPaths": [],
+      "changes": "公開Gitにある画像・別機能fixture。内容確認・採用判断が必要",
+      "dependencies": [
+        "旧試験・レポート"
+      ],
+      "rights": "転写対象外。対象ごとの素材権利未確認",
+      "publication": "今便の転載対象外",
+      "tests": [
+        "旧試験"
+      ],
+      "verification": "今便未移管"
+    },
+    {
+      "sourcePath": "e2e-artifacts/table-to-chart/light-390-table.png",
+      "sourceBlobs": {
+        "product": "94c30d0a2fba66645ce32f52bb1d7c01a0491e8d",
+        "old-failure": "94c30d0a2fba66645ce32f52bb1d7c01a0491e8d",
+        "research": "94c30d0a2fba66645ce32f52bb1d7c01a0491e8d"
+      },
+      "category": 7,
+      "destinationPaths": [],
+      "changes": "公開Gitにある画像・別機能fixture。内容確認・採用判断が必要",
+      "dependencies": [
+        "旧試験・レポート"
+      ],
+      "rights": "転写対象外。対象ごとの素材権利未確認",
+      "publication": "今便の転載対象外",
+      "tests": [
+        "旧試験"
+      ],
+      "verification": "今便未移管"
+    },
+    {
+      "sourcePath": "e2e-timing.js",
+      "sourceBlobs": {
+        "product": "a8f4d1592ffe5c82284bacf5d66edc4736b03364",
+        "old-failure": "a8f4d1592ffe5c82284bacf5d66edc4736b03364",
+        "research": "a8f4d1592ffe5c82284bacf5d66edc4736b03364"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "旧E2E専用。独立試験へ必要な観察項目を引き継ぐ",
+      "dependencies": [
+        "Playwright",
+        "静的HTTP",
+        "Memo HTML/JS/CSS",
+        "合成fixture"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "chart-e2e-suite.js"
+      ],
+      "verification": "静的棚卸し。旧ブラウザーE2E NOT_TESTED"
+    },
+    {
+      "sourcePath": "feature-palette.e2e-support.js",
+      "sourceBlobs": {
+        "product": "285c643f98cfeeee7cbf534e2305a9eccfdc853c",
+        "old-failure": "285c643f98cfeeee7cbf534e2305a9eccfdc853c",
+        "research": "285c643f98cfeeee7cbf534e2305a9eccfdc853c"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "旧E2E専用。独立試験へ必要な観察項目を引き継ぐ",
+      "dependencies": [
+        "Playwright",
+        "静的HTTP",
+        "Memo HTML/JS/CSS",
+        "合成fixture"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "chart-e2e-suite.js"
+      ],
+      "verification": "静的棚卸し。旧ブラウザーE2E NOT_TESTED"
+    },
+    {
+      "sourcePath": "index.html",
+      "sourceBlobs": {
+        "product": "02d68aba569192f06c84a8c20e01f226589788ed",
+        "old-failure": "d8defe789730d67f5064331c4cf8443d2d779c1b",
+        "research": "a7a7b1725b6b45765bccc02303bd1d4de7a113ed"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "旧スクリプト順序とChart CSSを棚卸し。独立エントリーとCSSを新規制作",
+      "dependencies": [
+        "Memo UI",
+        "共通CSS変数",
+        "CDN依存",
+        "DOM初期化"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "chart-block.e2e.js"
+      ],
+      "verification": "静的確認。旧アプリE2E NOT_TESTED"
+    },
+    {
+      "sourcePath": "local-markdown.js",
+      "sourceBlobs": {
+        "product": "17a211f3f3d50472e5a346a2b15c9b1063cd23d7",
+        "old-failure": "17a211f3f3d50472e5a346a2b15c9b1063cd23d7",
+        "research": "17a211f3f3d50472e5a346a2b15c9b1063cd23d7"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "Memoアプリの機能として維持",
+      "dependencies": [
+        "保存",
+        "Markdown",
+        "表",
+        "ソース正規化"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "chart-block-utils.test.js",
+        "table-to-chart.test.js"
+      ],
+      "verification": "原版の関連単体は合計492件に含む"
+    },
+    {
+      "sourcePath": "markdown-bundle-utils.js",
+      "sourceBlobs": {
+        "product": "626a42ea209602c0e20bb55ce001a14ed245e401",
+        "old-failure": "626a42ea209602c0e20bb55ce001a14ed245e401",
+        "research": "626a42ea209602c0e20bb55ce001a14ed245e401"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "Memoアプリの機能として維持",
+      "dependencies": [
+        "保存",
+        "Markdown",
+        "表",
+        "ソース正規化"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "chart-block-utils.test.js",
+        "table-to-chart.test.js"
+      ],
+      "verification": "原版の関連単体は合計492件に含む"
+    },
+    {
+      "sourcePath": "markdown-fence-utils.js",
+      "sourceBlobs": {
+        "product": "b7f966d4ccdecb5ec6c60d61eb4022b642261e1d",
+        "old-failure": "b7f966d4ccdecb5ec6c60d61eb4022b642261e1d",
+        "research": "b7f966d4ccdecb5ec6c60d61eb4022b642261e1d"
+      },
+      "category": 3,
+      "destinationPaths": [
+        "src/markdown-fence.mjs"
+      ],
+      "changes": "UMD wrapperをESM exportへ置換。fence走査を独立モジュール化",
+      "dependencies": [
+        "ECMAScript組み込みAPI"
+      ],
+      "rights": "所有者の移管指示の範囲。固定blobとプロジェクトの著者履歴を照合し、調査範囲で第三者の表記や素材を検出せず。一般配布ライセンス未宣言",
+      "publication": "所有者指定のコード抽出を収録可能。正式公開は受入条件に従う",
+      "tests": [
+        "tests/legacy-core.test.cjs",
+        "scripts/compare-upstream.cjs"
+      ],
+      "verification": "元blobと抽出関数を照合。出典IDを含む直接比較と原版試験の抽出版適用に成功。Markdown往復・fence関連対照を移植"
+    },
+    {
+      "sourcePath": "note-flag-utils.js",
+      "sourceBlobs": {
+        "product": "ec419a5650ed6677d59e1d7a80da57f63fb29430",
+        "old-failure": "ec419a5650ed6677d59e1d7a80da57f63fb29430",
+        "research": "ec419a5650ed6677d59e1d7a80da57f63fb29430"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "Memoアプリの機能として維持",
+      "dependencies": [
+        "保存",
+        "Markdown",
+        "表",
+        "ソース正規化"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "chart-block-utils.test.js",
+        "table-to-chart.test.js"
+      ],
+      "verification": "原版の関連単体は合計492件に含む"
+    },
+    {
+      "sourcePath": "package-lock.json",
+      "sourceBlobs": {
+        "product": "9f898d3149c2fe18d6f4c8020cddcb81f28aff9a",
+        "old-failure": "9f898d3149c2fe18d6f4c8020cddcb81f28aff9a",
+        "research": "9f898d3149c2fe18d6f4c8020cddcb81f28aff9a"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "旧プロジェクトの依存を確認。独立版は固有構成",
+      "dependencies": [
+        "Playwright 1.62.1（製品基準）",
+        "@modelcontextprotocol/sdk",
+        "jose"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "chart-e2e-suite.js"
+      ],
+      "verification": "版・依存を静的確認"
+    },
+    {
+      "sourcePath": "package.json",
+      "sourceBlobs": {
+        "product": "a17802c08e340d3f0ff775ba3c0dadc8ccfaf186",
+        "old-failure": "ad7af40c93fe3343534e635d84841502388aa4b7",
+        "research": "ad7af40c93fe3343534e635d84841502388aa4b7"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "旧プロジェクトの依存を確認。独立版は固有構成",
+      "dependencies": [
+        "Playwright 1.62.1（製品基準）",
+        "@modelcontextprotocol/sdk",
+        "jose"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "chart-e2e-suite.js"
+      ],
+      "verification": "版・依存を静的確認"
+    },
+    {
+      "sourcePath": "scripts/chart-timeout-v1-environment-evidence.cjs",
+      "sourceBlobs": {
+        "product": null,
+        "old-failure": null,
+        "research": "301c8b96d1a0f877776dc1b16b00fccb0d659bd7"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "PR #458の固定研究資料として原版に保持",
+      "dependencies": [
+        "旧固定試行の実行・承認契約",
+        "Node",
+        "CI",
+        "証拠"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧固定4枠"
+      ],
+      "verification": "NOT_TESTED。旧承認・状態維持"
+    },
+    {
+      "sourcePath": "scripts/chart-timeout-v1-observer.cjs",
+      "sourceBlobs": {
+        "product": null,
+        "old-failure": null,
+        "research": "2ca7d3198013a805d0dda411cbef5f58edbf2338"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "PR #458の固定研究資料として原版に保持",
+      "dependencies": [
+        "旧固定試行の実行・承認契約",
+        "Node",
+        "CI",
+        "証拠"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧固定4枠"
+      ],
+      "verification": "NOT_TESTED。旧承認・状態維持"
+    },
+    {
+      "sourcePath": "scripts/chart-timeout-v1-preflight.cjs",
+      "sourceBlobs": {
+        "product": null,
+        "old-failure": null,
+        "research": "7387d4983e03d70f8c38bcb652dc5705ee5afc1d"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "PR #458の固定研究資料として原版に保持",
+      "dependencies": [
+        "旧固定試行の実行・承認契約",
+        "Node",
+        "CI",
+        "証拠"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧固定4枠"
+      ],
+      "verification": "NOT_TESTED。旧承認・状態維持"
+    },
+    {
+      "sourcePath": "scripts/chart-timeout-v1.cjs",
+      "sourceBlobs": {
+        "product": null,
+        "old-failure": null,
+        "research": "3287599bd10f9e24aa85d22c443d4c17a0338f9d"
+      },
+      "category": 5,
+      "destinationPaths": [],
+      "changes": "PR #458の固定研究資料として原版に保持",
+      "dependencies": [
+        "旧固定試行の実行・承認契約",
+        "Node",
+        "CI",
+        "証拠"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "旧固定4枠"
+      ],
+      "verification": "NOT_TESTED。旧承認・状態維持"
+    },
+    {
+      "sourcePath": "source-utils.js",
+      "sourceBlobs": {
+        "product": "69cb863c21d977bf2febdaa34d946b002c9df40e",
+        "old-failure": "69cb863c21d977bf2febdaa34d946b002c9df40e",
+        "research": "69cb863c21d977bf2febdaa34d946b002c9df40e"
+      },
+      "category": 3,
+      "destinationPaths": [
+        "src/core.mjs"
+      ],
+      "changes": "normalizeCitationIdsのみ抽出。出典本文・共有出典収集を残置",
+      "dependencies": [
+        "旧markdown-fence-utils.js",
+        "旧timeline-block-utils.js",
+        "図表などの遅延依存は抽出範囲外"
+      ],
+      "rights": "所有者の移管指示の範囲。固定blobとプロジェクトの著者履歴を照合し、調査範囲で第三者の表記や素材を検出せず。一般配布ライセンス未宣言",
+      "publication": "所有者指定のコード抽出を収録可能。正式公開は受入条件に従う",
+      "tests": [
+        "tests/legacy-core.test.cjs",
+        "scripts/compare-upstream.cjs"
+      ],
+      "verification": "元blobと抽出関数を照合。出典IDを含む直接比較と原版試験の抽出版適用に成功"
+    },
+    {
+      "sourcePath": "style.css",
+      "sourceBlobs": {
+        "product": "ab32eb4d853751abed393bde9f14feae4474bbe5",
+        "old-failure": "aea43638a4efd794c84ea6bba4fe8f01618d88f3",
+        "research": "aea43638a4efd794c84ea6bba4fe8f01618d88f3"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "旧スクリプト順序とChart CSSを棚卸し。独立エントリーとCSSを新規制作",
+      "dependencies": [
+        "Memo UI",
+        "共通CSS変数",
+        "CDN依存",
+        "DOM初期化"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "chart-block.e2e.js"
+      ],
+      "verification": "静的確認。旧アプリE2E NOT_TESTED"
+    },
+    {
+      "sourcePath": "table-block-utils.js",
+      "sourceBlobs": {
+        "product": "be89be725d8df225bb58bb9adc041ade71118958",
+        "old-failure": "be89be725d8df225bb58bb9adc041ade71118958",
+        "research": "be89be725d8df225bb58bb9adc041ade71118958"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "Memoアプリの機能として維持",
+      "dependencies": [
+        "保存",
+        "Markdown",
+        "表",
+        "ソース正規化"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "chart-block-utils.test.js",
+        "table-to-chart.test.js"
+      ],
+      "verification": "原版の関連単体は合計492件に含む"
+    },
+    {
+      "sourcePath": "table-to-chart.e2e.js",
+      "sourceBlobs": {
+        "product": "629dbda4f6de8bcd3af4c37dcc5a0fa0e4d7ea36",
+        "old-failure": "629dbda4f6de8bcd3af4c37dcc5a0fa0e4d7ea36",
+        "research": "629dbda4f6de8bcd3af4c37dcc5a0fa0e4d7ea36"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "旧E2E専用。独立試験へ必要な観察項目を引き継ぐ",
+      "dependencies": [
+        "Playwright",
+        "静的HTTP",
+        "Memo HTML/JS/CSS",
+        "合成fixture"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "chart-e2e-suite.js"
+      ],
+      "verification": "静的棚卸し。旧ブラウザーE2E NOT_TESTED"
+    },
+    {
+      "sourcePath": "table-to-chart.test.js",
+      "sourceBlobs": {
+        "product": "b0830306b4a786987ab9dcb06744b4a2bcb44fd6",
+        "old-failure": "b0830306b4a786987ab9dcb06744b4a2bcb44fd6",
+        "research": "b0830306b4a786987ab9dcb06744b4a2bcb44fd6"
+      },
+      "category": 4,
+      "destinationPaths": [],
+      "changes": "旧契約の試験として保持",
+      "dependencies": [
+        "Node.js",
+        "DOM/ファイル/Clipboardスタブ",
+        "旧アプリのscript/style実体"
+      ],
+      "rights": "転写対象外につき再配布許可は未判定",
+      "publication": "公開Git履歴への参照のみ",
+      "tests": [
+        "原版の同ファイル"
+      ],
+      "verification": "Chart関連単体7ファイル合計492/492 PASS"
+    }
+  ]
+}
